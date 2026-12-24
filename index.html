@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BAWA Work Attendance — Bali Animal Welfare Association</title>
+
+  <!-- Google Fonts: Source Sans 3 (600, 700) & Inter (400, 500, 600) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Sans+3:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['"Source Sans 3"', 'system-ui', 'sans-serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            tealBrand: {
+              DEFAULT: '#219A9E',
+              dark: '#19787B',
+              soft: '#E7F5F5',
+            },
+            oliveBrand: {
+              DEFAULT: '#8AAF60',
+              dark: '#5A763B',
+              soft: '#F1F6EA',
+            },
+            brownBrand: {
+              DEFAULT: '#9C7241',
+              dark: '#795832',
+              soft: '#F7F1E9',
+            },
+            forestBrand: {
+              DEFAULT: '#35856A',
+              dark: '#296752',
+              soft: '#E9F3EF',
+            },
+            pageBg: '#F6F9F8',
+            cardSurface: '#FFFFFF',
+            borderSoft: '#E2EAE8',
+            textMain: '#1D2D2C',
+            textMuted: '#586B6A',
+            danger: {
+              DEFAULT: '#B84A4A',
+              soft: '#FBEDED',
+            }
+          },
+          boxShadow: {
+            card: '0 4px 20px -4px rgba(29, 45, 44, 0.06), 0 1px 4px rgba(29, 45, 44, 0.03)',
+            nav: '0 -4px 20px rgba(29, 45, 44, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bawa-teal: #219A9E;
+      --bawa-teal-dark: #19787B;
+      --bawa-teal-soft: #E7F5F5;
+      --bawa-olive: #8AAF60;
+      --bawa-olive-dark: #5A763B;
+      --bawa-olive-soft: #F1F6EA;
+      --bawa-brown: #9C7241;
+      --bawa-brown-dark: #795832;
+      --bawa-brown-soft: #F7F1E9;
+      --bawa-forest: #35856A;
+      --bawa-forest-dark: #296752;
+      --bawa-forest-soft: #E9F3EF;
+      --bg-page: #F6F9F8;
+      --bg-surface: #FFFFFF;
+      --bawa-border: #E2EAE8;
+      --text-main: #1D2D2C;
+      --text-muted: #586B6A;
+      --bawa-danger: #B84A4A;
+      --bawa-danger-soft: #FBEDED;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, .font-heading {
+      font-family: 'Source Sans 3', system-ui, sans-serif;
+      font-weight: 700;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bawa-stripe {
+      height: 4px;
+      width: 100%;
+      background: linear-gradient(
+        to right,
+        #219A9E 0%, #219A9E 25%,
+        #8AAF60 25%, #8AAF60 50%,
+        #9C7241 50%, #9C7241 75%,
+        #35856A 75%, #35856A 100%
+      );
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.25); }
+    }
+    .animate-pulse-dot {
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loading-screen" class="fixed inset-0 bg-pageBg z-50 flex flex-col items-center justify-center p-6">
+    <div class="bawa-stripe fixed top-0 left-0 right-0"></div>
+    <div class="mb-4 flex items-center justify-center">
+      <div class="flex items-end gap-0.5 font-heading text-4xl font-bold tracking-tight">
+        <span style="color:#219A9E">B</span>
+        <span style="color:#8AAF60">A</span>
+        <span style="color:#9C7241">W</span>
+        <span style="color:#35856A">A</span>
+      </div>
+    </div>
+    <p class="text-sm font-heading text-textMain">Memuat BAWA Work Attendance...</p>
+    <p class="text-xs text-textMuted mt-1">Memeriksa koneksi &amp; data absensi Anda</p>
+  </div>
+
+  <!-- ================================================= -->
+  <!-- AUTH SCREEN (LOGIN & DAFTAR AKUN BARU)            -->
+  <!-- ================================================= -->
+  <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-[430px] animate-fade-in">
+      <div class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card overflow-hidden">
+        <!-- 4-Segment Decorative BAWA Top Stripe -->
+        <div class="bawa-stripe"></div>
+
+        <div class="p-6 sm:p-8">
+          <!-- Brand Logo -->
+          <div class="flex flex-col items-center text-center mb-5">
+            <div class="bawa-logo-slot h-20 flex items-center justify-center mb-2" data-size="large"></div>
+            <h1 class="font-heading text-2xl text-textMain leading-tight">BAWA Work Attendance</h1>
+            <p class="text-xs text-textMuted mt-0.5">Bali Animal Welfare Association</p>
+
+            <!-- Subtle Mode Indicator Badge -->
+            <div class="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
+              <span id="auth-mode-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border">
+                <span class="w-1.5 h-1.5 rounded-full"></span>
+                <span id="auth-mode-badge-text">Memeriksa mode...</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Memory-only notice (shown only if localStorage blocked in strict iframe) -->
+          <div id="auth-memory-notice" class="hidden mb-4 p-3 rounded-2xl bg-brownBrand-soft border border-brownBrand/30 text-brownBrand-dark text-[11px] leading-relaxed">
+            <strong>Mode Memori Sesi:</strong> Penyimpanan browser dibatasi oleh sandbox ini. Akun &amp; absensi hanya tersimpan selama tab ini terbuka.
+          </div>
+
+          <!-- Mode Lokal Info Banner -->
+          <div id="auth-local-banner" class="hidden mb-4 p-3 rounded-2xl bg-tealBrand-soft border border-tealBrand/25 text-tealBrand-dark text-[11px] leading-relaxed flex items-start justify-between gap-2">
+            <div>
+              <strong>Mode Lokal (Perangkat Ini)</strong><br />
+              Anda dapat langsung membuat banyak akun staf &amp; mencatat absensi tanpa terhalang konfigurasi cloud.
+            </div>
+            <button id="btn-retry-cloud" type="button" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-white border border-tealBrand/30 text-tealBrand-dark text-[10px] font-medium hover:bg-tealBrand hover:text-white transition-all">
+              Coba Cloud
+            </button>
+          </div>
+
+          <!-- Mode Tabs -->
+          <div class="grid grid-cols-2 p-1 bg-pageBg rounded-2xl border border-borderSoft mb-5">
+            <button id="auth-tab-login" type="button" class="py-2 text-sm font-medium rounded-xl transition-all bg-white text-tealBrand shadow-sm">
+              Masuk
+            </button>
+            <button id="auth-tab-register" type="button" class="py-2 text-sm font-medium rounded-xl transition-all text-textMuted hover:text-textMain">
+              Daftar Akun Baru
+            </button>
+          </div>
+
+          <!-- Alert / Error Box -->
+          <div id="auth-error" class="hidden mb-4 p-3.5 rounded-2xl bg-danger-soft border border-danger/25 text-danger text-xs leading-relaxed space-y-2">
+            <p id="auth-error-text"></p>
+            <button id="btn-switch-local-now" type="button" class="hidden w-full py-2 px-3 rounded-xl bg-tealBrand hover:bg-tealBrand-dark text-white font-heading text-xs shadow-sm transition-all">
+              Gunakan Mode Lokal Sekarang
+            </button>
+          </div>
+
+          <!-- Form -->
+          <form id="auth-form" class="space-y-4" novalidate>
+            <div id="auth-name-group" class="hidden">
+              <label for="auth-name" class="block text-xs text-textMain font-medium mb-1.5">Nama Lengkap</label>
+              <input id="auth-name" type="text" autocomplete="name" placeholder="Contoh: Ni Luh Putu"
+                class="w-full px-4 py-2.5 rounded-xl bg-pageBg border border-borderSoft text-sm text-textMain placeholder:text-textMuted/60 focus:outline-none focus:ring-2 focus:ring-tealBrand/35 focus:border-tealBrand transition-all" />
+              <p id="err-name" class="hidden text-[11px] text-danger mt-1"></p>
+            </div>
+
+            <div>
+              <label for="auth-email" class="block text-xs text-textMain font-medium mb-1.5">Email</label>
+              <input id="auth-email" type="email" autocomplete="email" placeholder="nama@email.com"
+                class="w-full px-4 py-2.5 rounded-xl bg-pageBg border border-borderSoft text-sm text-textMain placeholder:text-textMuted/60 focus:outline-none focus:ring-2 focus:ring-tealBrand/35 focus:border-tealBrand transition-all" />
+              <p id="err-email" class="hidden text-[11px] text-danger mt-1"></p>
+            </div>
+
+            <div>
+              <label for="auth-password" class="block text-xs text-textMain font-medium mb-1.5">Password</label>
+              <div class="relative">
+                <input id="auth-password" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter"
+                  class="w-full px-4 py-2.5 pr-11 rounded-xl bg-pageBg border border-borderSoft text-sm text-textMain placeholder:text-textMuted/60 focus:outline-none focus:ring-2 focus:ring-tealBrand/35 focus:border-tealBrand transition-all" />
+                <button type="button" id="toggle-pw-btn" aria-label="Tampilkan password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-textMuted hover:text-textMain">
+                  <svg id="eye-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </button>
+              </div>
+              <p id="err-password" class="hidden text-[11px] text-danger mt-1"></p>
+              <p id="pw-hint" class="hidden text-[11px] text-textMuted mt-1">Gunakan minimal 6 karakter.</p>
+            </div>
+
+            <button id="auth-submit-btn" type="submit"
+              class="w-full py-3 rounded-xl bg-tealBrand hover:bg-tealBrand-dark text-white font-heading text-base shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+              <span id="auth-submit-spinner" class="hidden w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span>
+              <span id="auth-submit-label">Masuk</span>
+            </button>
+          </form>
+
+          <!-- Collapsible Status Koneksi & Troubleshooting Panel -->
+          <div class="mt-5 pt-4 border-t border-borderSoft">
+            <button id="btn-toggle-debug" type="button" class="w-full flex items-center justify-between text-[11px] text-textMuted hover:text-textMain transition-colors">
+              <span>Status Koneksi &amp; Troubleshooting</span>
+              <svg id="debug-chevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div id="debug-panel" class="hidden mt-2.5 p-3 rounded-2xl bg-pageBg border border-borderSoft text-[11px] text-textMuted space-y-1.5 leading-relaxed">
+              <div class="flex justify-between gap-2">
+                <span>Mode Autentikasi:</span>
+                <strong id="debug-auth-mode" class="text-textMain text-right">Memeriksa...</strong>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span>Penyimpanan:</span>
+                <strong id="debug-storage-mode" class="text-textMain text-right">LocalStorage</strong>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span>Konfigurasi Firebase:</span>
+                <strong id="debug-fb-config" class="text-textMain text-right">Tidak tersedia</strong>
+              </div>
+              <div id="debug-last-err-row" class="hidden flex justify-between gap-2 pt-1 border-t border-borderSoft">
+                <span>Kode Error Terakhir:</span>
+                <code id="debug-last-err" class="text-danger text-right break-all"></code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================= -->
+  <!-- MAIN APP SHELL                                    -->
+  <!-- ================================================= -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+
+    <!-- STICKY TOP HEADER -->
+    <header class="sticky top-0 z-30 bg-cardSurface/95 backdrop-blur-md border-b border-borderSoft">
+      <div class="bawa-stripe"></div>
+      <div class="max-w-[760px] mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <!-- Logo + Title -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="bawa-logo-slot h-9 flex items-center shrink-0" data-size="small"></div>
+          <div class="min-w-0 border-l border-borderSoft pl-2.5">
+            <p class="font-heading text-sm sm:text-base text-textMain leading-none truncate">BAWA Work Attendance</p>
+            <p class="text-[11px] text-textMuted leading-tight truncate mt-0.5">Bali Animal Welfare Association</p>
+          </div>
+        </div>
+
+        <!-- Header Right: Active indicator + Avatar -->
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="header-live-pill" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-forestBrand-soft border border-forestBrand/25 text-forestBrand text-[11px] font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-forestBrand animate-pulse-dot"></span>
+            <span id="header-live-text">Aktif</span>
+          </div>
+          <button id="header-avatar-btn" type="button" title="Akun & Pengaturan"
+            class="w-9 h-9 rounded-full bg-tealBrand-soft border border-tealBrand/30 text-tealBrand font-heading text-xs flex items-center justify-center">
+            U
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 w-full max-w-[760px] mx-auto px-4 pt-5 pb-28 space-y-5">
+
+      <!-- ========================================== -->
+      <!-- TAB 1: ABSEN                               -->
+      <!-- ========================================== -->
+      <section id="tab-absen" class="tab-panel animate-fade-in space-y-4">
+
+        <!-- Greeting & Live Clock Card -->
+        <div class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-borderSoft">
+            <div>
+              <div class="flex items-center gap-2">
+                <p class="text-xs text-textMuted">Selamat bekerja,</p>
+                <span id="home-mode-pill" class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-tealBrand-soft text-tealBrand-dark">Lokal</span>
+              </div>
+              <h2 id="greeting-name" class="font-heading text-xl text-textMain leading-tight mt-0.5">Staf BAWA</h2>
+            </div>
+            <div class="text-left sm:text-right">
+              <p id="live-date" class="text-xs text-textMuted">Kamis, 24 Desember 2026</p>
+              <p class="font-heading text-2xl sm:text-3xl text-textMain tabular-nums leading-tight">
+                <span id="live-clock">00:00:00</span>
+                <span class="text-xs font-sans font-normal text-textMuted ml-1">WITA</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- STATE A: BELUM CLOCK IN -->
+          <div id="clock-in-panel" class="pt-5">
+            <p class="text-xs text-textMuted mb-2.5">Pilih status kerja hari ini:</p>
+            <div class="grid grid-cols-2 gap-2.5 mb-4">
+              <button type="button" data-mode="WFH" class="mode-pill py-3 px-3 rounded-2xl border-2 text-sm font-medium flex items-center justify-center gap-2 transition-all">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                <span>WFH</span>
+              </button>
+              <button type="button" data-mode="WFO" class="mode-pill py-3 px-3 rounded-2xl border-2 text-sm font-medium flex items-center justify-center gap-2 transition-all">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+                <span>WFO</span>
+              </button>
+            </div>
+
+            <div class="mb-4">
+              <label for="clock-in-note" class="block text-xs text-textMuted mb-1.5">Catatan singkat (opsional)</label>
+              <input id="clock-in-note" type="text" placeholder="Contoh: Shift pagi, koordinasi lapangan, cuti..."
+                class="w-full px-4 py-2.5 rounded-xl bg-pageBg border border-borderSoft text-sm text-textMain placeholder:text-textMuted/60 focus:outline-none focus:ring-2 focus:ring-tealBrand/35 focus:border-tealBrand transition-all" />
+            </div>
+
+            <div class="space-y-2.5">
+              <button id="btn-clock-in" type="button"
+                class="w-full py-3.5 rounded-2xl bg-tealBrand hover:bg-tealBrand-dark text-white font-heading text-base shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                </svg>
+                <span id="btn-clock-in-label">Clock In (WFH)</span>
+              </button>
+
+              <button id="btn-mark-libur" type="button"
+                class="w-full py-3 rounded-2xl bg-brownBrand hover:bg-brownBrand-dark text-white font-heading text-sm shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>Tandai Libur Hari Ini</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- STATE B: ACTIVE SHIFT LIVE CARD -->
+          <div id="clock-out-panel" class="hidden pt-5">
+            <div class="rounded-2xl bg-forestBrand text-white p-5 shadow-sm">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 text-[11px] font-medium">
+                  <span class="w-2 h-2 rounded-full bg-white animate-pulse-dot"></span>
+                  Sesi Aktif
+                </span>
+                <span id="active-mode-badge" class="px-2.5 py-1 rounded-full bg-white text-forestBrand text-[11px] font-medium">WFH</span>
+              </div>
+
+              <div class="text-center my-3">
+                <p class="text-xs text-white/80">Durasi berjalan</p>
+                <p id="elapsed-timer" class="font-heading text-4xl sm:text-5xl tabular-nums tracking-tight mt-0.5">00:00:00</p>
+                <p id="active-start-info" class="text-xs text-white/85 mt-1">Clock In pukul 00:00 WITA</p>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-white/20">
+                <label for="active-note-input" class="block text-[11px] text-white/80 mb-1">Catatan sesi (bisa diubah)</label>
+                <div class="flex gap-2">
+                  <input id="active-note-input" type="text" placeholder="Tambah catatan sesi ini..."
+                    class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white/15 border border-white/25 text-xs text-white placeholder:text-white/60 focus:outline-none focus:bg-white/20" />
+                  <button id="btn-save-active-note" type="button" class="px-3 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-medium shrink-0 transition-all">
+                    Simpan
+                  </button>
+                </div>
+              </div>
+
+              <button id="btn-clock-out" type="button"
+                class="w-full mt-4 py-3.5 rounded-xl bg-white hover:bg-forestBrand-soft text-forestBrand-dark font-heading text-base shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                Clock Out &amp; Simpan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Sessions Card -->
+        <div class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card p-5">
+          <div class="flex items-center justify-between gap-2 mb-3.5">
+            <div>
+              <h3 class="font-heading text-base text-textMain">Catatan Hari Ini</h3>
+              <p id="today-total-summary" class="text-xs text-textMuted">Total hari ini: 0j 0m</p>
+            </div>
+            <button id="btn-open-manual-home" type="button"
+              class="px-3 py-1.5 rounded-xl bg-tealBrand-soft hover:bg-tealBrand/15 text-tealBrand text-xs font-medium transition-all">
+              + Manual
+            </button>
+          </div>
+          <div id="today-activity-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 2: REKAP                               -->
+      <!-- ========================================== -->
+      <section id="tab-rekap" class="tab-panel hidden animate-fade-in space-y-4">
+
+        <!-- Title & Action Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="font-heading text-xl text-textMain">Rekap Absensi</h2>
+            <p class="text-xs text-textMuted">Siklus default Kamis–Rabu</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-add-manual" type="button"
+              class="px-3.5 py-2 rounded-xl bg-tealBrand hover:bg-tealBrand-dark text-white text-xs font-medium shadow-sm transition-all flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+              + Tambah Manual
+            </button>
+            <button id="btn-export-csv" type="button"
+              class="px-3.5 py-2 rounded-xl bg-cardSurface hover:bg-pageBg border border-borderSoft text-textMain text-xs font-medium transition-all flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-forestBrand" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+              Export CSV
+            </button>
+            <button id="btn-copy-wa" type="button"
+              class="px-3.5 py-2 rounded-xl bg-cardSurface hover:bg-pageBg border border-borderSoft text-textMain text-xs font-medium transition-all flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-tealBrand" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+              Salin Rekap WA
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters Card -->
+        <div class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card p-4 space-y-3">
+          <!-- Period Chips -->
+          <div class="flex flex-wrap gap-1.5">
+            <button data-period="cycle" class="period-chip px-3 py-1.5 rounded-xl text-xs font-medium transition-all">Siklus Kamis–Rabu</button>
+            <button data-period="week" class="period-chip px-3 py-1.5 rounded-xl text-xs font-medium transition-all">Minggu Ini (Sen–Min)</button>
+            <button data-period="month" class="period-chip px-3 py-1.5 rounded-xl text-xs font-medium transition-all">Bulan Ini</button>
+            <button data-period="custom" class="period-chip px-3 py-1.5 rounded-xl text-xs font-medium transition-all">Rentang Kustom</button>
+          </div>
+
+          <!-- Period Navigator -->
+          <div id="period-nav-bar" class="flex items-center justify-between gap-2 bg-pageBg border border-borderSoft rounded-2xl px-3 py-2">
+            <button id="btn-period-prev" type="button" class="px-2.5 py-1 rounded-xl hover:bg-white text-textMain text-xs font-medium transition-all flex items-center gap-1">
+              <span>&lt;</span> Sebelumnya
+            </button>
+            <p id="active-period-label" class="text-xs text-textMain font-medium text-center"></p>
+            <button id="btn-period-next" type="button" class="px-2.5 py-1 rounded-xl hover:bg-white text-textMain text-xs font-medium transition-all flex items-center gap-1">
+              Berikutnya <span>&gt;</span>
+            </button>
+          </div>
+
+          <!-- Custom Date Range -->
+          <div id="custom-date-box" class="hidden grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <label for="filter-from" class="block text-[11px] text-textMuted mb-1">Dari Tanggal</label>
+              <input id="filter-from" type="date" class="w-full px-3 py-2 rounded-xl bg-pageBg border border-borderSoft text-xs text-textMain focus:outline-none focus:ring-2 focus:ring-tealBrand/30" />
+            </div>
+            <div>
+              <label for="filter-to" class="block text-[11px] text-textMuted mb-1">Sampai Tanggal</label>
+              <input id="filter-to" type="date" class="w-full px-3 py-2 rounded-xl bg-pageBg border border-borderSoft text-xs text-textMain focus:outline-none focus:ring-2 focus:ring-tealBrand/30" />
+            </div>
+          </div>
+
+          <!-- Mode Filter Pills -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-borderSoft">
+            <span class="text-[11px] text-textMuted mr-1">Filter:</span>
+            <button data-status="ALL" class="status-chip px-3 py-1 rounded-full text-xs font-medium transition-all">Semua</button>
+            <button data-status="WFH" class="status-chip px-3 py-1 rounded-full text-xs font-medium transition-all">WFH</button>
+            <button data-status="WFO" class="status-chip px-3 py-1 rounded-full text-xs font-medium transition-all">WFO</button>
+            <button data-status="Libur" class="status-chip px-3 py-1 rounded-full text-xs font-medium transition-all">Libur</button>
+          </div>
+        </div>
+
+        <!-- 4 KPI Mini-Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-cardSurface border border-borderSoft rounded-2xl shadow-card p-3.5">
+            <div class="w-7 h-1 rounded-full bg-forestBrand mb-2"></div>
+            <p class="text-[11px] text-textMuted">Total Jam Kerja</p>
+            <p id="kpi-total-hm" class="font-heading text-xl text-forestBrand tabular-nums mt-0.5">0j 0m</p>
+            <p id="kpi-total-dec" class="text-[11px] text-textMuted tabular-nums">0.00 jam</p>
+          </div>
+          <div class="bg-cardSurface border border-borderSoft rounded-2xl shadow-card p-3.5">
+            <div class="w-7 h-1 rounded-full bg-oliveBrand mb-2"></div>
+            <p class="text-[11px] text-textMuted">Hari WFO</p>
+            <p id="kpi-wfo-days" class="font-heading text-xl text-oliveBrand-dark tabular-nums mt-0.5">0 hari</p>
+            <p id="kpi-wfo-hours" class="text-[11px] text-textMuted tabular-nums">0.00 jam</p>
+          </div>
+          <div class="bg-cardSurface border border-borderSoft rounded-2xl shadow-card p-3.5">
+            <div class="w-7 h-1 rounded-full bg-tealBrand mb-2"></div>
+            <p class="text-[11px] text-textMuted">Hari WFH</p>
+            <p id="kpi-wfh-days" class="font-heading text-xl text-tealBrand tabular-nums mt-0.5">0 hari</p>
+            <p id="kpi-wfh-hours" class="text-[11px] text-textMuted tabular-nums">0.00 jam</p>
+          </div>
+          <div class="bg-cardSurface border border-borderSoft rounded-2xl shadow-card p-3.5">
+            <div class="w-7 h-1 rounded-full bg-brownBrand mb-2"></div>
+            <p class="text-[11px] text-textMuted">Hari Libur</p>
+            <p id="kpi-libur-days" class="font-heading text-xl text-brownBrand-dark tabular-nums mt-0.5">0 hari</p>
+            <p class="text-[11px] text-textMuted">Tercatat off</p>
+          </div>
+        </div>
+
+        <!-- Optional Target Progress Bar -->
+        <div id="target-progress-card" class="hidden bg-cardSurface border border-borderSoft rounded-2xl shadow-card p-4">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-textMain font-medium">Progres Target Jam Kerja</span>
+            <span id="target-progress-text" class="text-textMuted tabular-nums">0 / 0 jam</span>
+          </div>
+          <div class="w-full h-2.5 bg-pageBg rounded-full overflow-hidden border border-borderSoft">
+            <div id="target-progress-bar" class="h-full bg-forestBrand rounded-full transition-all duration-500" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Missing Dates Indicator -->
+        <div id="missing-dates-card" class="hidden bg-brownBrand-soft border border-brownBrand/25 rounded-2xl p-4">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <p class="font-heading text-sm text-brownBrand-dark">Tanggal Belum Dicatat</p>
+              <p class="text-[11px] text-textMuted">Klik tombol untuk langsung melengkapi absensi yang lupa dicatat.</p>
+            </div>
+          </div>
+          <div id="missing-dates-list" class="flex flex-wrap gap-2 mt-2"></div>
+        </div>
+
+        <!-- Attendance Log Card (Mobile Cards + Desktop Table) -->
+        <div class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card overflow-hidden">
+          <!-- Desktop Table -->
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-borderSoft bg-pageBg text-[11px] text-textMuted">
+                  <th class="py-3 px-4 font-medium">Hari &amp; Tanggal</th>
+                  <th class="py-3 px-3 font-medium">Status</th>
+                  <th class="py-3 px-3 font-medium">Clock In</th>
+                  <th class="py-3 px-3 font-medium">Clock Out</th>
+                  <th class="py-3 px-3 font-medium">Total Durasi</th>
+                  <th class="py-3 px-3 font-medium">Catatan</th>
+                  <th class="py-3 px-4 font-medium text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="rekap-table-body" class="divide-y divide-borderSoft text-xs"></tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Stacked Cards -->
+          <div id="rekap-mobile-list" class="md:hidden divide-y divide-borderSoft"></div>
+
+          <!-- Empty State -->
+          <div id="rekap-empty" class="hidden py-12 px-6 text-center">
+            <p class="font-heading text-base text-textMain">Belum ada catatan pada periode ini</p>
+            <p class="text-xs text-textMuted mt-1">Gunakan tab Absen atau tombol + Tambah Manual untuk mulai mencatat.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 3: AKUN & PENGATURAN                   -->
+      <!-- ========================================== -->
+      <section id="tab-akun" class="tab-panel hidden animate-fade-in space-y-4">
+        <h2 class="font-heading text-xl text-textMain">Akun &amp; Pengaturan</h2>
+
+        <!-- User Profile Card -->
+        <div class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card p-5 flex items-center gap-4">
+          <div id="profile-avatar" class="w-14 h-14 rounded-2xl bg-tealBrand text-white font-heading text-xl flex items-center justify-center shrink-0">
+            U
+          </div>
+          <div class="min-w-0 flex-1">
+            <h3 id="profile-name" class="font-heading text-lg text-textMain truncate">Pengguna</h3>
+            <p id="profile-email" class="text-xs text-textMuted truncate">email@contoh.com</p>
+            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+              <span id="profile-mode-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-tealBrand-soft text-tealBrand-dark text-[11px] font-medium">
+                Mode Lokal (Perangkat Ini)
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target Jam Kerja Card -->
+        <div class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card p-5">
+          <h3 class="font-heading text-base text-textMain mb-1">Target Jam Kerja per Hari</h3>
+          <p class="text-xs text-textMuted mb-3">Opsional (informasional). Digunakan sebagai indikator progres di halaman Rekap.</p>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <input id="setting-target-hours" type="number" min="0" max="24" step="0.5" placeholder="Contoh: 8"
+              class="w-28 px-3.5 py-2 rounded-xl bg-pageBg border border-borderSoft text-sm text-textMain focus:outline-none focus:ring-2 focus:ring-tealBrand/35" />
+            <span class="text-xs text-textMuted">jam / hari kerja</span>
+            <button id="btn-save-target" type="button" class="ml-auto px-4 py-2 rounded-xl bg-tealBrand hover:bg-tealBrand-dark text-white text-xs font-medium transition-all">
+              Simpan
+            </button>
+          </div>
+        </div>
+
+        <!-- Upload Logo Card -->
+        <div class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card p-5">
+          <h3 class="font-heading text-base text-textMain mb-1">Logo Aplikasi (New-Logo.png)</h3>
+          <p class="text-xs text-textMuted mb-3">
+            Jika pratinjau tidak memuat file <code>New-Logo.png</code> secara otomatis, pilih gambar logo dari perangkat untuk disimpan di browser ini.
+          </p>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="h-16 px-4 rounded-2xl bg-pageBg border border-borderSoft flex items-center justify-center shrink-0">
+              <div class="bawa-logo-slot h-12 flex items-center" data-size="preview"></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <label for="logo-file-input" class="cursor-pointer px-4 py-2 rounded-xl bg-oliveBrand-soft hover:bg-oliveBrand/20 border border-oliveBrand/40 text-oliveBrand-dark text-xs font-medium transition-all inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                Upload Logo
+              </label>
+              <input id="logo-file-input" type="file" accept="image/*" class="hidden" />
+              <button id="btn-reset-logo" type="button" class="px-4 py-2 rounded-xl bg-cardSurface hover:bg-pageBg border border-borderSoft text-textMuted text-xs font-medium transition-all">
+                Reset Logo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panduan Aktifkan Login Cloud (Multi-HP) -->
+        <div class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card p-5 space-y-2.5">
+          <h3 class="font-heading text-base text-textMain">Panduan Aktifkan Login Cloud (Multi-HP)</h3>
+          <p class="text-xs text-textMuted leading-relaxed">
+            Saat ini aplikasi mendukung <strong>Mode Cloud Firebase</strong> (otomatis jika konfigurasi Firebase tersedia) dan <strong>Mode Lokal (Perangkat Ini)</strong> sebagai cadangan otomatis.
+          </p>
+          <ul class="text-xs text-textMuted space-y-1.5 leading-relaxed list-disc pl-4">
+            <li>Di <strong>Firebase Console</strong>, buka menu <em>Authentication &gt; Sign-in method</em> lalu aktifkan <strong>Email/Password</strong>.</li>
+            <li>Di menu <em>Authentication &gt; Settings &gt; Authorized domains</em>, tambahkan domain tempat aplikasi ini di-hosting.</li>
+            <li>Jika menggunakan <strong>Mode Lokal</strong>, data tersimpan aman per akun di browser ini — disarankan klik <strong>Export CSV</strong> secara berkala sebagai backup.</li>
+          </ul>
+        </div>
+
+        <!-- Logout Button -->
+        <button id="btn-logout-trigger" type="button"
+          class="w-full py-3.5 rounded-2xl bg-danger-soft hover:bg-danger/15 border border-danger/25 text-danger font-heading text-base transition-all flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          Keluar dari Akun
+        </button>
+      </section>
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-cardSurface/95 backdrop-blur-md border-t border-borderSoft shadow-nav">
+      <div class="max-w-[760px] mx-auto grid grid-cols-3 h-16">
+        <button data-tab="absen" type="button" class="nav-btn flex flex-col items-center justify-center gap-1 text-xs font-medium transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Absen</span>
+        </button>
+        <button data-tab="rekap" type="button" class="nav-btn flex flex-col items-center justify-center gap-1 text-xs font-medium transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Rekap</span>
+        </button>
+        <button data-tab="akun" type="button" class="nav-btn flex flex-col items-center justify-center gap-1 text-xs font-medium transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span>Akun</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ================================================= -->
+  <!-- MODAL: TAMBAH / EDIT ABSENSI MANUAL (BOTTOM SHEET)-->
+  <!-- ================================================= -->
+  <div id="modal-entry" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-textMain/40 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-cardSurface rounded-t-3xl sm:rounded-3xl shadow-card overflow-hidden animate-slide-up">
+      <div class="bawa-stripe"></div>
+      <div class="p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="modal-entry-title" class="font-heading text-lg text-textMain">Tambah Absensi Manual</h3>
+          <button type="button" id="btn-close-entry-modal" class="p-1.5 rounded-xl hover:bg-pageBg text-textMuted">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <form id="entry-form" class="space-y-3.5">
+          <input id="entry-id" type="hidden" />
+
+          <div>
+            <label for="entry-date" class="block text-xs text-textMuted mb-1">Tanggal</label>
+            <input id="entry-date" type="date" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-pageBg border border-borderSoft text-sm text-textMain focus:outline-none focus:ring-2 focus:ring-tealBrand/35" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-textMuted mb-1">Status</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-entry-mode="WFH" class="entry-mode-btn py-2 rounded-xl border text-xs font-medium transition-all">WFH</button>
+              <button type="button" data-entry-mode="WFO" class="entry-mode-btn py-2 rounded-xl border text-xs font-medium transition-all">WFO</button>
+              <button type="button" data-entry-mode="Libur" class="entry-mode-btn py-2 rounded-xl border text-xs font-medium transition-all">Libur</button>
+            </div>
+          </div>
+
+          <div id="entry-times-group" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="entry-in" class="block text-xs text-textMuted mb-1">Clock In (WITA)</label>
+                <input id="entry-in" type="time"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-pageBg border border-borderSoft text-sm text-textMain focus:outline-none focus:ring-2 focus:ring-tealBrand/35" />
+              </div>
+              <div>
+                <label for="entry-out" class="block text-xs text-textMuted mb-1">Clock Out (WITA)</label>
+                <input id="entry-out" type="time"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-pageBg border border-borderSoft text-sm text-textMain focus:outline-none focus:ring-2 focus:ring-tealBrand/35" />
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2 text-xs text-textMuted cursor-pointer select-none">
+              <input id="entry-overnight" type="checkbox" class="rounded border-borderSoft text-tealBrand focus:ring-tealBrand/30" />
+              <span>Shift melewati tengah malam (lintas hari)</span>
+            </label>
+
+            <div class="px-3.5 py-2.5 rounded-xl bg-forestBrand-soft border border-forestBrand/20 flex items-center justify-between">
+              <span class="text-xs text-forestBrand-dark">Perkiraan Total Durasi</span>
+              <span id="entry-duration-preview" class="font-heading text-sm text-forestBrand tabular-nums">0j 0m</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="entry-note" class="block text-xs text-textMuted mb-1">Catatan (opsional)</label>
+            <input id="entry-note" type="text" placeholder="Contoh: Lupa clock out, shift siang..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-pageBg border border-borderSoft text-sm text-textMain focus:outline-none focus:ring-2 focus:ring-tealBrand/35" />
+          </div>
+
+          <div class="flex gap-2.5 pt-2">
+            <button type="button" id="btn-cancel-entry" class="flex-1 py-2.5 rounded-xl bg-pageBg hover:bg-borderSoft/50 text-textMain text-sm font-medium transition-all">
+              Batal
+            </button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-tealBrand hover:bg-tealBrand-dark text-white font-heading text-sm shadow-sm transition-all">
+              Simpan Data
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================= -->
+  <!-- MODAL: KONFIRMASI (HAPUS / KELUAR)                -->
+  <!-- ================================================= -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-textMain/40 backdrop-blur-[2px] p-4">
+    <div class="w-full max-w-sm bg-cardSurface rounded-3xl shadow-card overflow-hidden animate-fade-in">
+      <div class="p-6 text-center">
+        <h3 id="confirm-title" class="font-heading text-lg text-textMain">Konfirmasi</h3>
+        <p id="confirm-message" class="text-xs text-textMuted mt-1.5 leading-relaxed">Apakah Anda yakin?</p>
+        <div class="flex gap-2.5 mt-5">
+          <button id="btn-confirm-cancel" type="button" class="flex-1 py-2.5 rounded-xl bg-pageBg hover:bg-borderSoft/60 text-textMain text-sm font-medium transition-all">
+            Batal
+          </button>
+          <button id="btn-confirm-ok" type="button" class="flex-1 py-2.5 rounded-xl bg-danger hover:opacity-90 text-white font-heading text-sm transition-all">
+            Ya, Lanjutkan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================= -->
+  <!-- APPLICATION LOGIC (DUAL-MODE: CLOUD + LOCAL)      -->
+  <!-- ================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // SAFE STORAGE WRAPPER (localStorage + In-Memory fallback for strict iframes)
+    // =========================================================================
+    const memoryStore = Object.create(null);
+    let storageType = 'localStorage'; // 'localStorage' | 'memory'
+
+    function detectStorage() {
+      try {
+        const testKey = '__bawa_test__';
+        window.localStorage.setItem(testKey, '1');
+        window.localStorage.removeItem(testKey);
+        storageType = 'localStorage';
+      } catch (_) {
+        storageType = 'memory';
+      }
+    }
+    detectStorage();
+
+    function safeGetStorage(key) {
+      if (storageType === 'localStorage') {
+        try { return window.localStorage.getItem(key); } catch (_) { storageType = 'memory'; }
+      }
+      return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+    }
+
+    function safeSetStorage(key, value) {
+      if (storageType === 'localStorage') {
+        try {
+          window.localStorage.setItem(key, value);
+          return;
+        } catch (_) {
+          storageType = 'memory';
+        }
+      }
+      memoryStore[key] = String(value);
+    }
+
+    function safeRemoveStorage(key) {
+      if (storageType === 'localStorage') {
+        try { window.localStorage.removeItem(key); } catch (_) { storageType = 'memory'; }
+      }
+      delete memoryStore[key];
+    }
+
+    // =========================================================================
+    // PASSWORD HASHING (Salted Web Crypto SHA-256 + Pure-JS fallback)
+    // =========================================================================
+    function simpleFallbackHash(input) {
+      let h1 = 0xdeadbeef ^ input.length;
+      let h2 = 0x41c6ce57 ^ input.length;
+      for (let i = 0; i < input.length; i++) {
+        const ch = input.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return 'fb_' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+    }
+
+    async function hashPassword(password, salt) {
+      const combined = `${salt}::bawa_v1::${password}`;
+      try {
+        if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+          const data = new TextEncoder().encode(combined);
+          const buf = await window.crypto.subtle.digest('SHA-256', data);
+          const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+          return 'sha256_' + hex;
+        }
+      } catch (_) {}
+      return simpleFallbackHash(combined);
+    }
+
+    function generateSalt() {
+      try {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const arr = new Uint8Array(12);
+          window.crypto.getRandomValues(arr);
+          return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (_) {}
+      return Math.random().toString(36).slice(2) + Date.now().toString(36);
+    }
+
+    // =========================================================================
+    // CONSTANTS & FIREBASE INITIALIZATION
+    // =========================================================================
+    const TZ = 'Asia/Makassar'; // WITA
+    const LOGO_STORAGE_KEY = 'bawa_custom_logo_dataurl_v1';
+    const LOCAL_USERS_KEY = 'bawa_local_users_v2';
+    const LOCAL_SESSION_KEY = 'bawa_local_session_v2';
+    const LOCAL_RECORDS_PREFIX = 'bawa_local_records_v2_';
+    const LOCAL_SETTINGS_PREFIX = 'bawa_local_settings_v2_';
+    const FORCE_LOCAL_KEY = 'bawa_force_local_mode_v1';
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'bawa-work-attendance';
+    let firebaseConfig = null;
+    try {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+      }
+    } catch (_) {
+      firebaseConfig = null;
+    }
+
+    const hasValidFirebaseConfig = !!(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
+    let fbApp = null;
+    let auth = null;
+    let db = null;
+    let firebaseInitError = '';
+
+    if (hasValidFirebaseConfig) {
+      try {
+        fbApp = initializeApp(firebaseConfig);
+        auth = getAuth(fbApp);
+        db = getFirestore(fbApp);
+      } catch (err) {
+        firebaseInitError = err?.code || err?.message || 'init-failed';
+        console.warn('Firebase init failed, falling back to local mode:', err);
+      }
+    }
+
+    const ENV_FALLBACK_CODES = new Set([
+      'auth/operation-not-allowed',
+      'auth/admin-restricted-operation',
+      'auth/unauthorized-domain',
+      'auth/configuration-not-found',
+      'auth/invalid-api-key',
+      'auth/network-request-failed',
+      'auth/internal-error',
+    ]);
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const state = {
+      user: null, // { uid, email, displayName, mode: 'cloud' | 'local' }
+      authBackend: (hasValidFirebaseConfig && auth && db && safeGetStorage(FORCE_LOCAL_KEY) !== '1') ? 'cloud' : 'local',
+      lastErrorCode: firebaseInitError || '',
+      records: [],
+      unsubscribeRecords: null,
+      targetHours: 8,
+      activeTab: 'absen',
+      authMode: 'login', // 'login' | 'register'
+      selectedMode: 'WFH', // 'WFH' | 'WFO'
+      entryModalMode: 'WFH',
+      rekapPeriod: 'cycle', // 'cycle' | 'week' | 'month' | 'custom'
+      rekapOffset: 0,
+      rekapStatusFilter: 'ALL',
+      customFrom: '',
+      customTo: '',
+      confirmCallback: null,
+    };
+
+    function isCloudActive() {
+      return state.authBackend === 'cloud' && hasValidFirebaseConfig && !!auth && !!db;
+    }
+
+    // =========================================================================
+    // AUTH UI MODE INDICATOR & TROUBLESHOOTING PANEL
+    // =========================================================================
+    function updateAuthModeUI() {
+      const badge = document.getElementById('auth-mode-badge');
+      const badgeText = document.getElementById('auth-mode-badge-text');
+      const localBanner = document.getElementById('auth-local-banner');
+      const retryCloudBtn = document.getElementById('btn-retry-cloud');
+      const memNotice = document.getElementById('auth-memory-notice');
+
+      const debugMode = document.getElementById('debug-auth-mode');
+      const debugStorage = document.getElementById('debug-storage-mode');
+      const debugFb = document.getElementById('debug-fb-config');
+      const debugErrRow = document.getElementById('debug-last-err-row');
+      const debugErr = document.getElementById('debug-last-err');
+
+      memNotice.classList.toggle('hidden', storageType !== 'memory');
+
+      if (isCloudActive()) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border bg-forestBrand-soft border-forestBrand/25 text-forestBrand';
+        badge.querySelector('span').className = 'w-1.5 h-1.5 rounded-full bg-forestBrand';
+        badgeText.textContent = 'Cloud Firebase';
+        localBanner.classList.add('hidden');
+        debugMode.textContent = 'Mode Cloud Firebase';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border bg-tealBrand-soft border-tealBrand/30 text-tealBrand-dark';
+        badge.querySelector('span').className = 'w-1.5 h-1.5 rounded-full bg-tealBrand';
+        badgeText.textContent = 'Mode Lokal (Perangkat Ini)';
+        localBanner.classList.remove('hidden');
+        retryCloudBtn.classList.toggle('hidden', !(hasValidFirebaseConfig && auth && db));
+        debugMode.textContent = 'Mode Lokal (Perangkat Ini)';
+      }
+
+      debugStorage.textContent = storageType === 'localStorage' ? 'LocalStorage' : 'Memori Sesi';
+      debugFb.textContent = hasValidFirebaseConfig ? `Tersedia (${firebaseConfig.projectId})` : 'Tidak tersedia';
+
+      if (state.lastErrorCode) {
+        debugErrRow.classList.remove('hidden');
+        debugErr.textContent = state.lastErrorCode;
+      } else {
+        debugErrRow.classList.add('hidden');
+      }
+    }
+
+    function switchToLocalMode(reasonCode = '') {
+      state.authBackend = 'local';
+      if (reasonCode) state.lastErrorCode = reasonCode;
+      safeSetStorage(FORCE_LOCAL_KEY, '1');
+      updateAuthModeUI();
+      showToast('Beralih ke Mode Lokal (Perangkat Ini). Anda bisa langsung daftar & masuk.', 'info');
+    }
+
+    // =========================================================================
+    // LOGO RENDERING WITH RELATIVE PATH + INLINE FALLBACK + UPLOAD
+    // =========================================================================
+    function getLogoFallbackMarkup(size) {
+      if (size === 'small') {
+        return `
+          <div class="flex flex-col leading-none select-none">
+            <span class="font-heading text-xl font-bold tracking-tight">
+              <span style="color:#219A9E">B</span><span style="color:#8AAF60">A</span><span style="color:#9C7241">W</span><span style="color:#35856A">A</span>
+            </span>
+          </div>`;
+      }
+      return `
+        <div class="flex flex-col items-center justify-center leading-none select-none">
+          <div class="font-heading text-5xl font-bold tracking-tight" style="letter-spacing:-0.02em">
+            <span style="color:#219A9E">B</span><span style="color:#8AAF60">A</span><span style="color:#9C7241">W</span><span style="color:#35856A">A</span>
+          </div>
+          <span class="text-[11px] font-medium tracking-wide mt-1" style="color:#219A9E">Bali Animal Welfare Association</span>
+        </div>`;
+    }
+
+    function renderAllLogos() {
+      const customDataUrl = safeGetStorage(LOGO_STORAGE_KEY);
+      document.querySelectorAll('.bawa-logo-slot').forEach(slot => {
+        const size = slot.dataset.size || 'large';
+        const imgClass = size === 'small' ? 'h-9 w-auto object-contain' : (size === 'preview' ? 'h-12 w-auto object-contain' : 'h-20 w-auto object-contain');
+        const src = customDataUrl || 'New-Logo.png';
+        slot.innerHTML = '';
+
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = 'BAWA — Bali Animal Welfare Association';
+        img.className = imgClass;
+        img.onerror = () => {
+          slot.innerHTML = getLogoFallbackMarkup(size);
+        };
+        slot.appendChild(img);
+      });
+    }
+
+    // =========================================================================
+    // DATE & TIME HELPERS (WITA / Asia/Makassar)
+    // =========================================================================
+    function getWitaParts(date = new Date()) {
+      const dtf = new Intl.DateTimeFormat('en-CA', {
+        timeZone: TZ,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      });
+      const map = {};
+      dtf.formatToParts(date).forEach(p => { map[p.type] = p.value; });
+      const hh = map.hour === '24' ? '00' : map.hour;
+      return {
+        year: map.year,
+        month: map.month,
+        day: map.day,
+        hour: hh,
+        minute: map.minute,
+        second: map.second,
+        dateStr: `${map.year}-${map.month}-${map.day}`,
+        timeStr: `${hh}:${map.minute}`,
+        clockStr: `${hh}:${map.minute}:${map.second}`,
+      };
+    }
+
+    function formatIndonesianDateLong(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      return new Intl.DateTimeFormat('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(dt);
+    }
+
+    function formatIndonesianDateShort(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      return new Intl.DateTimeFormat('id-ID', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(dt);
+    }
+
+    function getDayName(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      return new Intl.DateTimeFormat('id-ID', { weekday: 'long', timeZone: 'UTC' }).format(dt);
+    }
+
+    function addDays(dateStr, delta) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + delta, 12, 0, 0));
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function diffMinutes(dateStr, inTime, outTime, overnight = false) {
+      if (!inTime || !outTime) return 0;
+      const [ih, im] = inTime.split(':').map(Number);
+      const [oh, om] = outTime.split(':').map(Number);
+      let start = ih * 60 + im;
+      let end = oh * 60 + om;
+      if (overnight || end < start) end += 24 * 60;
+      return Math.max(0, end - start);
+    }
+
+    function formatDurationHM(mins) {
+      const h = Math.floor(mins / 60);
+      const m = Math.round(mins % 60);
+      return `${h}j ${m}m`;
+    }
+
+    function formatDecimalHours(mins) {
+      return (mins / 60).toFixed(2);
+    }
+
+    function formatElapsedHMS(startIso) {
+      const start = new Date(startIso).getTime();
+      const diffSec = Math.max(0, Math.floor((Date.now() - start) / 1000));
+      const h = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+      const s = String(diffSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function getInitials(name, email) {
+      const src = (name || email || 'U').trim();
+      const parts = src.split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return src.slice(0, 2).toUpperCase();
+    }
+
+    // =========================================================================
+    // TOAST & CONFIRM MODAL
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-forestBrand text-white',
+        error: 'bg-danger text-white',
+        warn: 'bg-brownBrand text-white',
+        info: 'bg-tealBrand text-white',
+      };
+      const el = document.createElement('div');
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-card text-xs font-medium pointer-events-auto animate-fade-in`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3400);
+    }
+
+    function openConfirmModal(title, message, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      state.confirmCallback = onOk;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('modal-confirm').classList.add('hidden');
+      state.confirmCallback = null;
+    }
+
+    // =========================================================================
+    // DATA LAYER (FIRESTORE + LOCAL FALLBACK ISOLATED PER UID)
+    // =========================================================================
+    function loadLocalRecords(uid) {
+      try {
+        return JSON.parse(safeGetStorage(LOCAL_RECORDS_PREFIX + uid) || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveLocalRecords(uid, list) {
+      safeSetStorage(LOCAL_RECORDS_PREFIX + uid, JSON.stringify(list));
+    }
+
+    function loadUserSettings(uid) {
+      try {
+        const raw = safeGetStorage(LOCAL_SETTINGS_PREFIX + uid);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.targetHours = Number(parsed.targetHours) || 0;
+        } else {
+          state.targetHours = 8;
+        }
+      } catch (_) {
+        state.targetHours = 8;
+      }
+      document.getElementById('setting-target-hours').value = state.targetHours > 0 ? state.targetHours : '';
+    }
+
+    function sortRecordsInPlace() {
+      state.records.sort((a, b) => {
+        if (a.date !== b.date) return b.date.localeCompare(a.date);
+        const ai = a.clockIn || '';
+        const bi = b.clockIn || '';
+        return bi.localeCompare(ai);
+      });
+    }
+
+    function subscribeAttendance(uid) {
+      if (state.unsubscribeRecords) {
+        state.unsubscribeRecords();
+        state.unsubscribeRecords = null;
+      }
+
+      if (isCloudActive()) {
+        const colRef = collection(db, 'artifacts', appId, 'users', uid, 'attendance');
+        state.unsubscribeRecords = onSnapshot(colRef, (snapshot) => {
+          state.records = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          sortRecordsInPlace();
+          renderApp();
+        }, (err) => {
+          console.error('Firestore listener error:', err);
+          showToast('Gagal memuat data cloud. Periksa koneksi internet Anda.', 'error');
+        });
+      } else {
+        state.records = loadLocalRecords(uid);
+        sortRecordsInPlace();
+        renderApp();
+      }
+    }
+
+    async function addAttendanceRecord(data) {
+      if (!state.user) return;
+      const uid = state.user.uid;
+      const payload = {
+        ...data,
+        updatedAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+      };
+      if (isCloudActive()) {
+        const colRef = collection(db, 'artifacts', appId, 'users', uid, 'attendance');
+        await addDoc(colRef, payload);
+      } else {
+        const newRec = { id: 'loc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), ...payload };
+        state.records.unshift(newRec);
+        saveLocalRecords(uid, state.records);
+        sortRecordsInPlace();
+        renderApp();
+      }
+    }
+
+    async function updateAttendanceRecord(id, patch) {
+      if (!state.user) return;
+      const uid = state.user.uid;
+      const payload = { ...patch, updatedAt: new Date().toISOString() };
+      if (isCloudActive()) {
+        const ref = doc(db, 'artifacts', appId, 'users', uid, 'attendance', id);
+        await updateDoc(ref, payload);
+      } else {
+        const idx = state.records.findIndex(r => r.id === id);
+        if (idx >= 0) {
+          state.records[idx] = { ...state.records[idx], ...payload };
+          saveLocalRecords(uid, state.records);
+          sortRecordsInPlace();
+          renderApp();
+        }
+      }
+    }
+
+    async function deleteAttendanceRecord(id) {
+      if (!state.user) return;
+      const uid = state.user.uid;
+      if (isCloudActive()) {
+        const ref = doc(db, 'artifacts', appId, 'users', uid, 'attendance', id);
+        await deleteDoc(ref);
+      } else {
+        state.records = state.records.filter(r => r.id !== id);
+        saveLocalRecords(uid, state.records);
+        renderApp();
+      }
+    }
+
+    // =========================================================================
+    // AUTH VALIDATION, ERROR MAPPING & DUAL-MODE SUBMIT
+    // =========================================================================
+    function clearAuthErrors() {
+      document.getElementById('auth-error').classList.add('hidden');
+      document.getElementById('btn-switch-local-now').classList.add('hidden');
+      ['err-name', 'err-email', 'err-password'].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = '';
+        el.classList.add('hidden');
+      });
+    }
+
+    function showInlineError(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function showAuthAlert(msg, showSwitchLocalBtn = false) {
+      document.getElementById('auth-error-text').textContent = msg;
+      document.getElementById('auth-error').classList.remove('hidden');
+      document.getElementById('btn-switch-local-now').classList.toggle('hidden', !showSwitchLocalBtn);
+    }
+
+    function translateAuthError(code) {
+      const map = {
+        'auth/operation-not-allowed': 'Metode login Email/Password belum aktif di proyek Firebase ini.',
+        'auth/admin-restricted-operation': 'Metode login Email/Password belum aktif di proyek Firebase ini.',
+        'auth/unauthorized-domain': 'Domain preview/situs ini belum diizinkan di Authorized Domains Firebase.',
+        'auth/email-already-in-use': 'Email ini sudah terdaftar. Silakan pindah ke tab Masuk.',
+        'auth/weak-password': 'Password minimal 6 karakter.',
+        'auth/invalid-email': 'Format email tidak valid.',
+        'auth/invalid-credential': 'Email atau password tidak sesuai.',
+        'auth/wrong-password': 'Email atau password tidak sesuai.',
+        'auth/user-not-found': 'Email atau password tidak sesuai.',
+        'auth/too-many-requests': 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.',
+        'auth/network-request-failed': 'Koneksi internet bermasalah atau diblokir oleh sandbox.',
+        'auth/invalid-api-key': 'Konfigurasi Firebase (API Key) tidak valid atau belum lengkap.',
+        'auth/configuration-not-found': 'Konfigurasi Firebase Authentication tidak ditemukan.',
+      };
+      return map[code] || `Terjadi kendala saat autentikasi (${code || 'tidak diketahui'}).`;
+    }
+
+    function setAuthLoading(loading) {
+      const btn = document.getElementById('auth-submit-btn');
+      const spinner = document.getElementById('auth-submit-spinner');
+      const label = document.getElementById('auth-submit-label');
+      btn.disabled = loading;
+      btn.classList.toggle('opacity-75', loading);
+      spinner.classList.toggle('hidden', !loading);
+      if (loading) {
+        label.textContent = state.authMode === 'register' ? 'Mendaftarkan...' : 'Memeriksa...';
+      } else {
+        label.textContent = state.authMode === 'register' ? 'Daftar Akun Baru' : 'Masuk';
+      }
+    }
+
+    async function handleLocalAuth(mode, email, password, fullName) {
+      let users = {};
+      try { users = JSON.parse(safeGetStorage(LOCAL_USERS_KEY) || '{}'); } catch (_) { users = {}; }
+
+      if (mode === 'register') {
+        if (users[email]) {
+          throw { code: 'auth/email-already-in-use' };
+        }
+        const salt = generateSalt();
+        const passwordHash = await hashPassword(password, salt);
+        const uid = 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+        const displayName = fullName || email.split('@')[0];
+        users[email] = { uid, email, displayName, salt, passwordHash, createdAt: new Date().toISOString() };
+        safeSetStorage(LOCAL_USERS_KEY, JSON.stringify(users));
+        const sessionUser = { uid, email, displayName, mode: 'local' };
+        safeSetStorage(LOCAL_SESSION_KEY, JSON.stringify(sessionUser));
+        return sessionUser;
+      } else {
+        const u = users[email];
+        if (!u) throw { code: 'auth/invalid-credential' };
+        const candidateHash = await hashPassword(password, u.salt);
+        if (candidateHash !== u.passwordHash) throw { code: 'auth/invalid-credential' };
+        const sessionUser = { uid: u.uid, email: u.email, displayName: u.displayName, mode: 'local' };
+        safeSetStorage(LOCAL_SESSION_KEY, JSON.stringify(sessionUser));
+        return sessionUser;
+      }
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      clearAuthErrors();
+
+      const fullName = document.getElementById('auth-name').value.trim();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+
+      // Inline validation (Bahasa Indonesia)
+      let valid = true;
+      if (state.authMode === 'register' && fullName.length < 2) {
+        showInlineError('err-name', 'Nama Lengkap wajib diisi (minimal 2 karakter).');
+        valid = false;
+      }
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email || !emailRegex.test(email)) {
+        showInlineError('err-email', 'Format email tidak valid.');
+        valid = false;
+      }
+      if (!password || password.length < 6) {
+        showInlineError('err-password', 'Password minimal 6 karakter.');
+        valid = false;
+      }
+      if (!valid) return;
+
+      setAuthLoading(true);
+      try {
+        if (isCloudActive()) {
+          if (state.authMode === 'register') {
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            if (fullName) {
+              try { await updateProfile(cred.user, { displayName: fullName }); } catch (_) {}
+            }
+            state.lastErrorCode = '';
+            showToast('Akun Cloud berhasil dibuat. Selamat datang!', 'success');
+          } else {
+            await signInWithEmailAndPassword(auth, email, password);
+            state.lastErrorCode = '';
+            showToast('Berhasil masuk!', 'success');
+          }
+        } else {
+          const sessionUser = await handleLocalAuth(state.authMode, email, password, fullName);
+          state.lastErrorCode = '';
+          onUserSignedIn(sessionUser);
+          showToast(
+            state.authMode === 'register'
+              ? 'Akun lokal berhasil dibuat & langsung masuk!'
+              : 'Berhasil masuk ke akun lokal!',
+            'success'
+          );
+        }
+      } catch (err) {
+        const code = err?.code || 'unknown-error';
+        state.lastErrorCode = code;
+        updateAuthModeUI();
+
+        const isEnvError = isCloudActive() && ENV_FALLBACK_CODES.has(code);
+        if (isEnvError) {
+          // Automatically offer & perform seamless fallback for sandbox/config errors
+          showAuthAlert(
+            `${translateAuthError(code)} Sistem siap beralih ke Mode Lokal agar Anda tetap bisa membuat akun dan mencatat absensi sekarang.`,
+            true
+          );
+        } else {
+          showAuthAlert(translateAuthError(code), false);
+        }
+      } finally {
+        setAuthLoading(false);
+      }
+    }
+
+    function onUserSignedIn(userObj) {
+      state.user = userObj;
+      document.getElementById('loading-screen').classList.add('hidden');
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      const name = userObj.displayName || userObj.email.split('@')[0];
+      const initials = getInitials(name, userObj.email);
+      document.getElementById('greeting-name').textContent = name;
+      document.getElementById('profile-name').textContent = name;
+      document.getElementById('profile-email').textContent = userObj.email;
+      document.getElementById('profile-avatar').textContent = initials;
+      document.getElementById('header-avatar-btn').textContent = initials;
+
+      const isCloud = isCloudActive();
+      const homePill = document.getElementById('home-mode-pill');
+      const profileBadge = document.getElementById('profile-mode-badge');
+      if (isCloud) {
+        homePill.textContent = 'Cloud Firebase';
+        homePill.className = 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-forestBrand-soft text-forestBrand';
+        profileBadge.textContent = 'Status: Tersinkronisasi Cloud Firebase';
+        profileBadge.className = 'inline-block px-2.5 py-0.5 rounded-full bg-forestBrand-soft text-forestBrand text-[11px] font-medium';
+      } else {
+        homePill.textContent = storageType === 'memory' ? 'Memori Sesi' : 'Mode Lokal';
+        homePill.className = 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-tealBrand-soft text-tealBrand-dark';
+        profileBadge.textContent = storageType === 'memory'
+          ? 'Status: Mode Memori Sesi (sementara)'
+          : 'Status: Mode Lokal (Perangkat Ini)';
+        profileBadge.className = 'inline-block px-2.5 py-0.5 rounded-full bg-tealBrand-soft text-tealBrand-dark text-[11px] font-medium';
+      }
+
+      loadUserSettings(userObj.uid);
+      subscribeAttendance(userObj.uid);
+      switchTab(state.activeTab);
+    }
+
+    function onUserSignedOut() {
+      state.user = null;
+      state.records = [];
+      if (state.unsubscribeRecords) {
+        state.unsubscribeRecords();
+        state.unsubscribeRecords = null;
+      }
+      document.getElementById('loading-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      updateAuthModeUI();
+    }
+
+    // =========================================================================
+    // UI NAVIGATION & STYLING HELPERS
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('text-tealBrand', active);
+        btn.classList.toggle('text-textMuted', !active);
+        btn.classList.toggle('font-semibold', active);
+      });
+
+      if (tab === 'rekap') renderRekap();
+    }
+
+    function getStatusBadgeHTML(status) {
+      if (status === 'WFH') {
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-tealBrand-soft text-tealBrand-dark border border-tealBrand/20">WFH</span>`;
+      }
+      if (status === 'WFO') {
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-oliveBrand-soft text-oliveBrand-dark border border-oliveBrand/30">WFO</span>`;
+      }
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-brownBrand-soft text-brownBrand-dark border border-brownBrand/30">Libur</span>`;
+    }
+
+    function updateModePillStyles() {
+      document.querySelectorAll('.mode-pill').forEach(btn => {
+        const m = btn.dataset.mode;
+        const selected = m === state.selectedMode;
+        btn.className = 'mode-pill py-3 px-3 rounded-2xl border-2 text-sm font-medium flex items-center justify-center gap-2 transition-all';
+        if (m === 'WFH') {
+          btn.classList.add(...(selected ? ['bg-tealBrand-soft', 'border-tealBrand', 'text-tealBrand-dark'] : ['bg-pageBg', 'border-borderSoft', 'text-textMuted']));
+        } else {
+          btn.classList.add(...(selected ? ['bg-oliveBrand-soft', 'border-oliveBrand', 'text-oliveBrand-dark'] : ['bg-pageBg', 'border-borderSoft', 'text-textMuted']));
+        }
+      });
+
+      document.getElementById('btn-clock-in-label').textContent = `Clock In (${state.selectedMode})`;
+    }
+
+    // =========================================================================
+    // RENDER: TAB 1 (ABSEN)
+    // =========================================================================
+    function getActiveSession() {
+      return state.records.find(r => r.isActive === true) || null;
+    }
+
+    function renderAbsen() {
+      const now = getWitaParts();
+      const active = getActiveSession();
+      const inPanel = document.getElementById('clock-in-panel');
+      const outPanel = document.getElementById('clock-out-panel');
+      const headerPill = document.getElementById('header-live-pill');
+
+      if (active) {
+        inPanel.classList.add('hidden');
+        outPanel.classList.remove('hidden');
+        headerPill.classList.remove('hidden');
+        headerPill.classList.add('flex');
+        document.getElementById('header-live-text').textContent = `${active.status} Aktif`;
+        document.getElementById('active-mode-badge').textContent = active.status;
+        document.getElementById('active-start-info').textContent = `Clock In pukul ${active.clockIn} WITA`;
+        document.getElementById('elapsed-timer').textContent = formatElapsedHMS(active.startedAt || new Date().toISOString());
+        const noteInput = document.getElementById('active-note-input');
+        if (document.activeElement !== noteInput) {
+          noteInput.value = active.note || '';
+        }
+      } else {
+        inPanel.classList.remove('hidden');
+        outPanel.classList.add('hidden');
+        headerPill.classList.add('hidden');
+        headerPill.classList.remove('flex');
+        updateModePillStyles();
+      }
+
+      const todayList = state.records.filter(r => r.date === now.dateStr);
+      let todayMins = 0;
+      todayList.forEach(r => {
+        if (r.status !== 'Libur' && !r.isActive) todayMins += (Number(r.durationMinutes) || 0);
+      });
+      document.getElementById('today-total-summary').textContent = `Total hari ini: ${formatDurationHM(todayMins)} (${formatDecimalHours(todayMins)} jam)`;
+
+      const listEl = document.getElementById('today-activity-list');
+      if (todayList.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-textMuted text-center py-5 bg-pageBg rounded-2xl border border-dashed border-borderSoft">Belum ada catatan untuk hari ini.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = todayList.map(r => {
+        const isLibur = r.status === 'Libur';
+        const timeRange = isLibur
+          ? 'Tidak bekerja (Off)'
+          : (r.isActive ? `${r.clockIn} – sedang berjalan` : `${r.clockIn || '--:--'} – ${r.clockOut || '--:--'}`);
+        const durText = isLibur ? 'Libur' : (r.isActive ? 'Live' : formatDurationHM(r.durationMinutes || 0));
+        return `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-pageBg border border-borderSoft">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                ${getStatusBadgeHTML(r.status)}
+                <span class="text-xs font-medium text-textMain tabular-nums">${timeRange}</span>
+              </div>
+              ${r.note ? `<p class="text-[11px] text-textMuted mt-1 truncate">${escapeHtml(r.note)}</p>` : ''}
+            </div>
+            <span class="font-heading text-sm ${r.isActive ? 'text-forestBrand' : 'text-textMain'} tabular-nums shrink-0">${durText}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // PERIOD RANGE CALCULATIONS (DEFAULT: SIKLUS KAMIS-RABU)
+    // =========================================================================
+    function getPeriodRange() {
+      const today = getWitaParts().dateStr;
+      if (state.rekapPeriod === 'custom') {
+        const from = state.customFrom || addDays(today, -6);
+        const to = state.customTo || today;
+        return { from, to, label: `${formatIndonesianDateShort(from)} – ${formatIndonesianDateShort(to)}` };
+      }
+
+      if (state.rekapPeriod === 'cycle') {
+        const [y, m, d] = today.split('-').map(Number);
+        const dow = new Date(Date.UTC(y, m - 1, d, 12, 0, 0)).getUTCDay();
+        const diffToThu = (dow - 4 + 7) % 7;
+        const baseStart = addDays(today, -diffToThu);
+        const from = addDays(baseStart, state.rekapOffset * 7);
+        const to = addDays(from, 6);
+        return { from, to, label: `${formatIndonesianDateShort(from)} – ${formatIndonesianDateShort(to)}` };
+      }
+
+      if (state.rekapPeriod === 'week') {
+        const [y, m, d] = today.split('-').map(Number);
+        const dow = new Date(Date.UTC(y, m - 1, d, 12, 0, 0)).getUTCDay();
+        const diffToMon = (dow + 6) % 7;
+        const baseStart = addDays(today, -diffToMon);
+        const from = addDays(baseStart, state.rekapOffset * 7);
+        const to = addDays(from, 6);
+        return { from, to, label: `${formatIndonesianDateShort(from)} – ${formatIndonesianDateShort(to)}` };
+      }
+
+      const [y, m] = today.split('-').map(Number);
+      const targetDate = new Date(Date.UTC(y, m - 1 + state.rekapOffset, 1, 12, 0, 0));
+      const ty = targetDate.getUTCFullYear();
+      const tm = targetDate.getUTCMonth();
+      const from = new Date(Date.UTC(ty, tm, 1, 12, 0, 0)).toISOString().slice(0, 10);
+      const to = new Date(Date.UTC(ty, tm + 1, 0, 12, 0, 0)).toISOString().slice(0, 10);
+      const label = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(targetDate);
+      return { from, to, label };
+    }
+
+    function getFilteredRecords() {
+      const range = getPeriodRange();
+      return state.records.filter(r => {
+        if (r.date < range.from || r.date > range.to) return false;
+        if (state.rekapStatusFilter !== 'ALL' && r.status !== state.rekapStatusFilter) return false;
+        return true;
+      });
+    }
+
+    // =========================================================================
+    // RENDER: TAB 2 (REKAP)
+    // =========================================================================
+    function renderRekap() {
+      document.querySelectorAll('.period-chip').forEach(btn => {
+        const active = btn.dataset.period === state.rekapPeriod;
+        btn.className = 'period-chip px-3 py-1.5 rounded-xl text-xs font-medium transition-all ' +
+          (active ? 'bg-tealBrand text-white shadow-sm' : 'bg-pageBg text-textMuted hover:text-textMain border border-borderSoft');
+      });
+
+      document.querySelectorAll('.status-chip').forEach(btn => {
+        const active = btn.dataset.status === state.rekapStatusFilter;
+        btn.className = 'status-chip px-3 py-1 rounded-full text-xs font-medium transition-all ' +
+          (active ? 'bg-tealBrand-soft text-tealBrand-dark border border-tealBrand/40' : 'bg-pageBg text-textMuted border border-borderSoft');
+      });
+
+      const isCustom = state.rekapPeriod === 'custom';
+      document.getElementById('custom-date-box').classList.toggle('hidden', !isCustom);
+      document.getElementById('period-nav-bar').classList.toggle('hidden', isCustom);
+
+      const range = getPeriodRange();
+      document.getElementById('active-period-label').textContent = range.label;
+
+      const dateRangeRecords = state.records.filter(r => r.date >= range.from && r.date <= range.to);
+      let totalMins = 0, wfoMins = 0, wfhMins = 0;
+      const wfoDays = new Set(), wfhDays = new Set(), liburDays = new Set(), loggedDates = new Set();
+      const dailyTotals = {};
+
+      dateRangeRecords.forEach(r => {
+        loggedDates.add(r.date);
+        const mins = r.status !== 'Libur' && !r.isActive ? (Number(r.durationMinutes) || 0) : 0;
+        totalMins += mins;
+        dailyTotals[r.date] = (dailyTotals[r.date] || 0) + mins;
+        if (r.status === 'WFO') { wfoMins += mins; wfoDays.add(r.date); }
+        else if (r.status === 'WFH') { wfhMins += mins; wfhDays.add(r.date); }
+        else if (r.status === 'Libur') { liburDays.add(r.date); }
+      });
+
+      document.getElementById('kpi-total-hm').textContent = formatDurationHM(totalMins);
+      document.getElementById('kpi-total-dec').textContent = `${formatDecimalHours(totalMins)} jam`;
+      document.getElementById('kpi-wfo-days').textContent = `${wfoDays.size} hari`;
+      document.getElementById('kpi-wfo-hours').textContent = `${formatDecimalHours(wfoMins)} jam`;
+      document.getElementById('kpi-wfh-days').textContent = `${wfhDays.size} hari`;
+      document.getElementById('kpi-wfh-hours').textContent = `${formatDecimalHours(wfhMins)} jam`;
+      document.getElementById('kpi-libur-days').textContent = `${liburDays.size} hari`;
+
+      const targetCard = document.getElementById('target-progress-card');
+      const workDaysCount = new Set([...wfoDays, ...wfhDays]).size;
+      if (state.targetHours > 0 && workDaysCount > 0) {
+        const targetTotalMins = workDaysCount * state.targetHours * 60;
+        const pct = Math.min(100, Math.round((totalMins / targetTotalMins) * 100));
+        document.getElementById('target-progress-text').textContent = `${formatDecimalHours(totalMins)} / ${formatDecimalHours(targetTotalMins)} jam (${pct}%)`;
+        document.getElementById('target-progress-bar').style.width = `${pct}%`;
+        targetCard.classList.remove('hidden');
+      } else {
+        targetCard.classList.add('hidden');
+      }
+
+      const today = getWitaParts().dateStr;
+      const missing = [];
+      let cur = range.from;
+      let guard = 0;
+      while (cur <= range.to && cur <= today && guard < 40) {
+        if (!loggedDates.has(cur)) missing.push(cur);
+        cur = addDays(cur, 1);
+        guard++;
+      }
+      const missingCard = document.getElementById('missing-dates-card');
+      if (missing.length > 0 && state.rekapPeriod !== 'month') {
+        missingCard.classList.remove('hidden');
+        document.getElementById('missing-dates-list').innerHTML = missing.map(d => `
+          <button type="button" data-quick-date="${d}"
+            class="quick-missing-btn px-2.5 py-1.5 rounded-xl bg-white hover:bg-brownBrand hover:text-white border border-brownBrand/30 text-brownBrand-dark text-[11px] font-medium transition-all">
+            ${formatIndonesianDateShort(d)} • + Catat
+          </button>
+        `).join('');
+        document.querySelectorAll('.quick-missing-btn').forEach(btn => {
+          btn.addEventListener('click', () => openEntryModal(null, btn.dataset.quickDate));
+        });
+      } else {
+        missingCard.classList.add('hidden');
+      }
+
+      const rows = getFilteredRecords();
+      const emptyEl = document.getElementById('rekap-empty');
+      const tableBody = document.getElementById('rekap-table-body');
+      const mobileList = document.getElementById('rekap-mobile-list');
+
+      if (rows.length === 0) {
+        emptyEl.classList.remove('hidden');
+        tableBody.innerHTML = '';
+        mobileList.innerHTML = '';
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      const sessionCountByDate = {};
+      rows.forEach(r => { sessionCountByDate[r.date] = (sessionCountByDate[r.date] || 0) + 1; });
+
+      tableBody.innerHTML = rows.map(r => {
+        const isLibur = r.status === 'Libur';
+        const durText = isLibur ? '—' : (r.isActive ? 'Live' : formatDurationHM(r.durationMinutes || 0));
+        const multiNote = sessionCountByDate[r.date] > 1
+          ? `<div class="text-[10px] text-forestBrand font-medium mt-0.5">Total tgl: ${formatDurationHM(dailyTotals[r.date] || 0)}</div>`
+          : '';
+        return `
+          <tr class="hover:bg-pageBg/60 transition-colors">
+            <td class="py-3 px-4">
+              <div class="font-medium text-textMain">${formatIndonesianDateShort(r.date)}</div>
+              ${multiNote}
+            </td>
+            <td class="py-3 px-3">${getStatusBadgeHTML(r.status)}</td>
+            <td class="py-3 px-3 tabular-nums text-textMain">${isLibur ? '—' : (r.clockIn || '—')}</td>
+            <td class="py-3 px-3 tabular-nums text-textMain">${isLibur ? '—' : (r.isActive ? 'Aktif' : (r.clockOut || '—'))}</td>
+            <td class="py-3 px-3 tabular-nums font-medium ${r.isActive ? 'text-forestBrand' : 'text-textMain'}">${durText}</td>
+            <td class="py-3 px-3 text-textMuted max-w-[160px] truncate">${escapeHtml(r.note || '—')}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <button type="button" data-edit-id="${r.id}" class="btn-edit-row text-tealBrand hover:underline text-xs font-medium mr-2.5">Edit</button>
+              <button type="button" data-del-id="${r.id}" class="btn-del-row text-danger hover:underline text-xs font-medium">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      mobileList.innerHTML = rows.map(r => {
+        const isLibur = r.status === 'Libur';
+        const durText = isLibur ? 'Libur' : (r.isActive ? 'Live' : formatDurationHM(r.durationMinutes || 0));
+        return `
+          <div class="p-4 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="font-medium text-sm text-textMain">${formatIndonesianDateShort(r.date)}</p>
+                <div class="flex items-center gap-2 mt-1">
+                  ${getStatusBadgeHTML(r.status)}
+                  <span class="text-xs text-textMuted tabular-nums">
+                    ${isLibur ? 'Tidak bekerja' : `${r.clockIn || '--:--'} – ${r.isActive ? 'Aktif' : (r.clockOut || '--:--')}`}
+                  </span>
+                </div>
+              </div>
+              <span class="font-heading text-base tabular-nums ${r.isActive ? 'text-forestBrand' : 'text-textMain'}">${durText}</span>
+            </div>
+            ${r.note ? `<p class="text-xs text-textMuted bg-pageBg px-3 py-1.5 rounded-xl">${escapeHtml(r.note)}</p>` : ''}
+            <div class="flex items-center justify-between pt-1">
+              ${sessionCountByDate[r.date] > 1
+                ? `<span class="text-[11px] text-forestBrand font-medium">Total tgl ini: ${formatDurationHM(dailyTotals[r.date] || 0)}</span>`
+                : `<span></span>`}
+              <div class="flex items-center gap-3">
+                <button type="button" data-edit-id="${r.id}" class="btn-edit-row text-xs font-medium text-tealBrand">Edit</button>
+                <button type="button" data-del-id="${r.id}" class="btn-del-row text-xs font-medium text-danger">Hapus</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.btn-edit-row').forEach(btn => {
+        btn.addEventListener('click', () => openEntryModal(btn.dataset.editId));
+      });
+      document.querySelectorAll('.btn-del-row').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openConfirmModal(
+            'Hapus Catatan Absensi',
+            'Data absensi ini akan dihapus permanen dari rekap Anda.',
+            async () => {
+              await deleteAttendanceRecord(btn.dataset.delId);
+              showToast('Catatan berhasil dihapus.', 'success');
+            }
+          );
+        });
+      });
+    }
+
+    // =========================================================================
+    // MANUAL ENTRY MODAL
+    // =========================================================================
+    function setEntryModalMode(mode) {
+      state.entryModalMode = mode;
+      document.querySelectorAll('.entry-mode-btn').forEach(btn => {
+        const m = btn.dataset.entryMode;
+        const active = m === mode;
+        btn.className = 'entry-mode-btn py-2 rounded-xl border text-xs font-medium transition-all';
+        if (m === 'WFH') {
+          btn.classList.add(...(active ? ['bg-tealBrand-soft', 'border-tealBrand', 'text-tealBrand-dark'] : ['bg-pageBg', 'border-borderSoft', 'text-textMuted']));
+        } else if (m === 'WFO') {
+          btn.classList.add(...(active ? ['bg-oliveBrand-soft', 'border-oliveBrand', 'text-oliveBrand-dark'] : ['bg-pageBg', 'border-borderSoft', 'text-textMuted']));
+        } else {
+          btn.classList.add(...(active ? ['bg-brownBrand-soft', 'border-brownBrand', 'text-brownBrand-dark'] : ['bg-pageBg', 'border-borderSoft', 'text-textMuted']));
+        }
+      });
+      document.getElementById('entry-times-group').classList.toggle('hidden', mode === 'Libur');
+      updateEntryDurationPreview();
+    }
+
+    function updateEntryDurationPreview() {
+      const dateVal = document.getElementById('entry-date').value || getWitaParts().dateStr;
+      const inVal = document.getElementById('entry-in').value;
+      const outVal = document.getElementById('entry-out').value;
+      const overnight = document.getElementById('entry-overnight').checked;
+      const mins = diffMinutes(dateVal, inVal, outVal, overnight);
+      document.getElementById('entry-duration-preview').textContent = `${formatDurationHM(mins)} (${formatDecimalHours(mins)} jam)`;
+    }
+
+    function openEntryModal(editId = null, prefillDate = null) {
+      const modal = document.getElementById('modal-entry');
+      const title = document.getElementById('modal-entry-title');
+      document.getElementById('entry-id').value = editId || '';
+
+      if (editId) {
+        const rec = state.records.find(r => r.id === editId);
+        if (!rec) return;
+        title.textContent = 'Edit Catatan Absensi';
+        document.getElementById('entry-date').value = rec.date;
+        document.getElementById('entry-in').value = rec.clockIn || '08:00';
+        document.getElementById('entry-out').value = rec.clockOut || '17:00';
+        document.getElementById('entry-overnight').checked = !!rec.overnight;
+        document.getElementById('entry-note').value = rec.note || '';
+        setEntryModalMode(rec.status || 'WFH');
+      } else {
+        title.textContent = 'Tambah Absensi Manual';
+        document.getElementById('entry-date').value = prefillDate || getWitaParts().dateStr;
+        document.getElementById('entry-in').value = '08:30';
+        document.getElementById('entry-out').value = '17:00';
+        document.getElementById('entry-overnight').checked = false;
+        document.getElementById('entry-note').value = '';
+        setEntryModalMode('WFH');
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeEntryModal() {
+      document.getElementById('modal-entry').classList.add('hidden');
+    }
+
+    async function handleEntryFormSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('entry-id').value;
+      const date = document.getElementById('entry-date').value;
+      const status = state.entryModalMode;
+      const note = document.getElementById('entry-note').value.trim();
+      const isLibur = status === 'Libur';
+      const clockIn = isLibur ? '' : document.getElementById('entry-in').value;
+      const clockOut = isLibur ? '' : document.getElementById('entry-out').value;
+      const overnight = isLibur ? false : document.getElementById('entry-overnight').checked;
+
+      if (!isLibur && (!clockIn || !clockOut)) {
+        showToast('Mohon isi jam Clock In dan Clock Out.', 'warn');
+        return;
+      }
+
+      const durationMinutes = isLibur ? 0 : diffMinutes(date, clockIn, clockOut, overnight);
+      const data = { date, status, clockIn, clockOut, overnight, durationMinutes, note, isActive: false };
+
+      try {
+        if (id) {
+          await updateAttendanceRecord(id, data);
+          showToast('Catatan absensi berhasil diperbarui.', 'success');
+        } else {
+          await addAttendanceRecord(data);
+          showToast('Catatan absensi berhasil ditambahkan.', 'success');
+        }
+        closeEntryModal();
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menyimpan data.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // EXPORT CSV & COPY WHATSAPP SUMMARY
+    // =========================================================================
+    function exportCSV() {
+      const rows = getFilteredRecords();
+      if (rows.length === 0) {
+        showToast('Tidak ada data untuk diekspor.', 'warn');
+        return;
+      }
+      const header = ['Tanggal', 'Hari', 'Status', 'Clock In', 'Clock Out', 'Durasi (Jam:Menit)', 'Durasi (Desimal)', 'Catatan'];
+      const lines = [header.join(',')];
+      rows.slice().reverse().forEach(r => {
+        const isLibur = r.status === 'Libur';
+        const hm = isLibur ? '0j 0m' : (r.isActive ? 'Aktif' : formatDurationHM(r.durationMinutes || 0));
+        const dec = isLibur || r.isActive ? '0.00' : formatDecimalHours(r.durationMinutes || 0);
+        const cols = [
+          r.date,
+          `"${getDayName(r.date)}"`,
+          r.status,
+          isLibur ? '' : (r.clockIn || ''),
+          isLibur ? '' : (r.clockOut || ''),
+          `"${hm}"`,
+          dec,
+          `"${(r.note || '').replace(/"/g, '""')}"`
+        ];
+        lines.push(cols.join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const range = getPeriodRange();
+      a.download = `BAWA-Absensi_${range.from}_${range.to}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diunduh.', 'success');
+    }
+
+    function copyWhatsAppSummary() {
+      const range = getPeriodRange();
+      const rows = state.records.filter(r => r.date >= range.from && r.date <= range.to).slice().reverse();
+      if (rows.length === 0) {
+        showToast('Tidak ada data pada periode ini untuk disalin.', 'warn');
+        return;
+      }
+      const name = state.user?.displayName || state.user?.email || 'Staf BAWA';
+      let totalMins = 0;
+      const wfhD = new Set(), wfoD = new Set(), liburD = new Set();
+
+      const lines = [
+        `*REKAP ABSENSI - BAWA Work Attendance*`,
+        `Nama: ${name}`,
+        `Periode: ${range.label}`,
+        `--------------------------------`
+      ];
+
+      rows.forEach(r => {
+        const dShort = formatIndonesianDateShort(r.date);
+        if (r.status === 'Libur') {
+          liburD.add(r.date);
+          lines.push(`• ${dShort}: *Libur*${r.note ? ` (${r.note})` : ''}`);
+        } else {
+          if (r.status === 'WFH') wfhD.add(r.date);
+          if (r.status === 'WFO') wfoD.add(r.date);
+          const mins = r.isActive ? 0 : (Number(r.durationMinutes) || 0);
+          totalMins += mins;
+          const dur = r.isActive ? 'Sedang aktif' : formatDurationHM(mins);
+          lines.push(`• ${dShort}: *${r.status}* | ${r.clockIn || '--:--'}–${r.isActive ? 'Aktif' : (r.clockOut || '--:--')} (${dur})${r.note ? ` - ${r.note}` : ''}`);
+        }
+      });
+
+      lines.push(`--------------------------------`);
+      lines.push(`Total Jam Kerja: *${formatDurationHM(totalMins)}* (${formatDecimalHours(totalMins)} jam)`);
+      lines.push(`WFO: ${wfoD.size} hari | WFH: ${wfhD.size} hari | Libur: ${liburD.size} hari`);
+
+      const text = lines.join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Rekap WA berhasil disalin ke clipboard!', 'success');
+      } catch (_) {
+        showToast('Gagal menyalin teks.', 'error');
+      }
+      ta.remove();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderApp() {
+      renderAbsen();
+      if (state.activeTab === 'rekap') renderRekap();
+    }
+
+    // =========================================================================
+    // LIVE CLOCK TICKER
+    // =========================================================================
+    function startLiveClock() {
+      const tick = () => {
+        const now = getWitaParts();
+        document.getElementById('live-clock').textContent = now.clockStr;
+        document.getElementById('live-date').textContent = formatIndonesianDateLong(now.dateStr);
+        const active = getActiveSession();
+        if (active && active.startedAt) {
+          document.getElementById('elapsed-timer').textContent = formatElapsedHMS(active.startedAt);
+        }
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    // =========================================================================
+    // WIRE EVENT LISTENERS
+    // =========================================================================
+    function bindEvents() {
+      // Auth tabs
+      document.getElementById('auth-tab-login').addEventListener('click', () => {
+        state.authMode = 'login';
+        document.getElementById('auth-tab-login').className = 'py-2 text-sm font-medium rounded-xl transition-all bg-white text-tealBrand shadow-sm';
+        document.getElementById('auth-tab-register').className = 'py-2 text-sm font-medium rounded-xl transition-all text-textMuted hover:text-textMain';
+        document.getElementById('auth-name-group').classList.add('hidden');
+        document.getElementById('pw-hint').classList.add('hidden');
+        document.getElementById('auth-submit-label').textContent = 'Masuk';
+        document.getElementById('auth-password').setAttribute('autocomplete', 'current-password');
+        clearAuthErrors();
+      });
+
+      document.getElementById('auth-tab-register').addEventListener('click', () => {
+        state.authMode = 'register';
+        document.getElementById('auth-tab-register').className = 'py-2 text-sm font-medium rounded-xl transition-all bg-white text-tealBrand shadow-sm';
+        document.getElementById('auth-tab-login').className = 'py-2 text-sm font-medium rounded-xl transition-all text-textMuted hover:text-textMain';
+        document.getElementById('auth-name-group').classList.remove('hidden');
+        document.getElementById('pw-hint').classList.remove('hidden');
+        document.getElementById('auth-submit-label').textContent = 'Daftar Akun Baru';
+        document.getElementById('auth-password').setAttribute('autocomplete', 'new-password');
+        clearAuthErrors();
+      });
+
+      document.getElementById('toggle-pw-btn').addEventListener('click', () => {
+        const inp = document.getElementById('auth-password');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+
+      document.getElementById('btn-switch-local-now').addEventListener('click', () => {
+        clearAuthErrors();
+        switchToLocalMode(state.lastErrorCode);
+      });
+
+      document.getElementById('btn-retry-cloud').addEventListener('click', () => {
+        if (hasValidFirebaseConfig && auth && db) {
+          state.authBackend = 'cloud';
+          state.lastErrorCode = '';
+          safeRemoveStorage(FORCE_LOCAL_KEY);
+          clearAuthErrors();
+          updateAuthModeUI();
+          showToast('Kembali mencoba mode Cloud Firebase.', 'info');
+        }
+      });
+
+      // Troubleshooting toggle
+      document.getElementById('btn-toggle-debug').addEventListener('click', () => {
+        const panel = document.getElementById('debug-panel');
+        const chev = document.getElementById('debug-chevron');
+        panel.classList.toggle('hidden');
+        chev.classList.toggle('rotate-180');
+      });
+
+      // Navigation
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('header-avatar-btn').addEventListener('click', () => switchTab('akun'));
+
+      // Absen mode pills
+      document.querySelectorAll('.mode-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedMode = btn.dataset.mode;
+          updateModePillStyles();
+        });
+      });
+
+      // Clock In / Tandai Libur
+      document.getElementById('btn-clock-in').addEventListener('click', async () => {
+        const now = getWitaParts();
+        const note = document.getElementById('clock-in-note').value.trim();
+        await addAttendanceRecord({
+          date: now.dateStr,
+          status: state.selectedMode,
+          clockIn: now.timeStr,
+          clockOut: '',
+          durationMinutes: 0,
+          note,
+          isActive: true,
+          startedAt: new Date().toISOString(),
+        });
+        document.getElementById('clock-in-note').value = '';
+        showToast(`Clock In ${state.selectedMode} pukul ${now.timeStr} WITA.`, 'success');
+      });
+
+      document.getElementById('btn-mark-libur').addEventListener('click', async () => {
+        const now = getWitaParts();
+        const note = document.getElementById('clock-in-note').value.trim();
+        await addAttendanceRecord({
+          date: now.dateStr,
+          status: 'Libur',
+          clockIn: '',
+          clockOut: '',
+          durationMinutes: 0,
+          note,
+          isActive: false,
+        });
+        document.getElementById('clock-in-note').value = '';
+        showToast('Hari ini ditandai Libur / Off.', 'success');
+      });
+
+      document.getElementById('btn-save-active-note').addEventListener('click', async () => {
+        const active = getActiveSession();
+        if (!active) return;
+        const note = document.getElementById('active-note-input').value.trim();
+        await updateAttendanceRecord(active.id, { note });
+        showToast('Catatan sesi disimpan.', 'success');
+      });
+
+      document.getElementById('btn-clock-out').addEventListener('click', async () => {
+        const active = getActiveSession();
+        if (!active) return;
+        const now = getWitaParts();
+        const note = document.getElementById('active-note-input').value.trim();
+        const overnight = now.dateStr > active.date;
+        const mins = diffMinutes(active.date, active.clockIn, now.timeStr, overnight);
+        await updateAttendanceRecord(active.id, {
+          clockOut: now.timeStr,
+          overnight,
+          durationMinutes: mins,
+          note,
+          isActive: false,
+        });
+        showToast(`Clock Out berhasil! Durasi: ${formatDurationHM(mins)}.`, 'success');
+      });
+
+      // Manual modal triggers
+      document.getElementById('btn-open-manual-home').addEventListener('click', () => openEntryModal());
+      document.getElementById('btn-add-manual').addEventListener('click', () => openEntryModal());
+      document.getElementById('btn-close-entry-modal').addEventListener('click', closeEntryModal);
+      document.getElementById('btn-cancel-entry').addEventListener('click', closeEntryModal);
+      document.getElementById('entry-form').addEventListener('submit', handleEntryFormSubmit);
+
+      document.querySelectorAll('.entry-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => setEntryModalMode(btn.dataset.entryMode));
+      });
+      ['entry-date', 'entry-in', 'entry-out', 'entry-overnight'].forEach(id => {
+        document.getElementById(id).addEventListener('change', updateEntryDurationPreview);
+      });
+
+      // Rekap filters
+      document.querySelectorAll('.period-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.rekapPeriod = btn.dataset.period;
+          state.rekapOffset = 0;
+          if (state.rekapPeriod === 'custom' && !state.customFrom) {
+            const today = getWitaParts().dateStr;
+            state.customFrom = addDays(today, -6);
+            state.customTo = today;
+            document.getElementById('filter-from').value = state.customFrom;
+            document.getElementById('filter-to').value = state.customTo;
+          }
+          renderRekap();
+        });
+      });
+
+      document.getElementById('btn-period-prev').addEventListener('click', () => { state.rekapOffset -= 1; renderRekap(); });
+      document.getElementById('btn-period-next').addEventListener('click', () => { state.rekapOffset += 1; renderRekap(); });
+      document.getElementById('filter-from').addEventListener('change', (e) => { state.customFrom = e.target.value; renderRekap(); });
+      document.getElementById('filter-to').addEventListener('change', (e) => { state.customTo = e.target.value; renderRekap(); });
+      document.querySelectorAll('.status-chip').forEach(btn => {
+        btn.addEventListener('click', () => { state.rekapStatusFilter = btn.dataset.status; renderRekap(); });
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+      document.getElementById('btn-copy-wa').addEventListener('click', copyWhatsAppSummary);
+
+      // Settings: Target Hours
+      document.getElementById('btn-save-target').addEventListener('click', () => {
+        if (!state.user) return;
+        const val = parseFloat(document.getElementById('setting-target-hours').value) || 0;
+        state.targetHours = Math.max(0, Math.min(24, val));
+        safeSetStorage(LOCAL_SETTINGS_PREFIX + state.user.uid, JSON.stringify({ targetHours: state.targetHours }));
+        showToast('Target jam kerja berhasil disimpan.', 'success');
+        if (state.activeTab === 'rekap') renderRekap();
+      });
+
+      // Settings: Logo upload & reset
+      document.getElementById('logo-file-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          safeSetStorage(LOGO_STORAGE_KEY, reader.result);
+          renderAllLogos();
+          showToast('Logo berhasil diperbarui!', 'success');
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-reset-logo').addEventListener('click', () => {
+        safeRemoveStorage(LOGO_STORAGE_KEY);
+        renderAllLogos();
+        showToast('Logo dikembalikan ke bawaan.', 'info');
+      });
+
+      // Logout
+      document.getElementById('btn-logout-trigger').addEventListener('click', () => {
+        openConfirmModal(
+          'Keluar dari Akun',
+          'Apakah Anda yakin ingin keluar? Data absensi Anda tetap tersimpan dengan aman.',
+          async () => {
+            if (isCloudActive()) {
+              try { await signOut(auth); } catch (_) {}
+            } else {
+              safeRemoveStorage(LOCAL_SESSION_KEY);
+              onUserSignedOut();
+            }
+            showToast('Anda telah keluar dari akun.', 'info');
+          }
+        );
+      });
+
+      // Confirm modal buttons
+      document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('btn-confirm-ok').addEventListener('click', async () => {
+        const cb = state.confirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') await cb();
+      });
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    function init() {
+      renderAllLogos();
+      startLiveClock();
+      bindEvents();
+      updateAuthModeUI();
+
+      if (isCloudActive()) {
+        onAuthStateChanged(auth, (fbUser) => {
+          if (fbUser) {
+            onUserSignedIn({
+              uid: fbUser.uid,
+              email: fbUser.email,
+              displayName: fbUser.displayName || fbUser.email.split('@')[0],
+              mode: 'cloud',
+            });
+          } else {
+            onUserSignedOut();
+          }
+        });
+      } else {
+        const saved = safeGetStorage(LOCAL_SESSION_KEY);
+        if (saved) {
+          try {
+            onUserSignedIn(JSON.parse(saved));
+            return;
+          } catch (_) {}
+        }
+        onUserSignedOut();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
