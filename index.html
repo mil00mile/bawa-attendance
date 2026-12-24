@@ -76,7 +76,7 @@
       --bawa-forest-soft: #E9F3EF;
       --bg-page: #F6F9F8;
       --bg-surface: #FFFFFF;
-      --bawa-border: #E2EAE8;
+      --border: #E2EAE8;
       --text-main: #1D2D2C;
       --text-muted: #586B6A;
       --bawa-danger: #B84A4A;
@@ -99,6 +99,7 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* 4px 4-color BAWA accent stripe */
     .bawa-stripe {
       height: 4px;
       width: 100%;
@@ -129,7 +130,7 @@
 
     @keyframes pulseDot {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(1.25); }
+      50% { opacity: 0.45; transform: scale(1.25); }
     }
     .animate-pulse-dot {
       animation: pulseDot 1.8s ease-in-out infinite;
@@ -138,14 +139,14 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
-  <!-- TOAST CONTAINER -->
-  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- LOADING OVERLAY -->
+  <!-- LOADING SCREEN -->
   <div id="loading-screen" class="fixed inset-0 bg-pageBg z-50 flex flex-col items-center justify-center p-6">
     <div class="bawa-stripe fixed top-0 left-0 right-0"></div>
-    <div class="mb-4 flex items-center justify-center">
-      <div class="flex items-end gap-0.5 font-heading text-4xl font-bold tracking-tight">
+    <div class="mb-3 flex items-center justify-center">
+      <div class="flex items-end gap-0.5 font-heading text-4xl font-bold tracking-tight select-none">
         <span style="color:#219A9E">B</span>
         <span style="color:#8AAF60">A</span>
         <span style="color:#9C7241">W</span>
@@ -153,7 +154,7 @@
       </div>
     </div>
     <p class="text-sm font-heading text-textMain">Memuat BAWA Work Attendance...</p>
-    <p class="text-xs text-textMuted mt-1">Memeriksa koneksi &amp; data absensi Anda</p>
+    <p class="text-xs text-textMuted mt-1">Menghubungkan ke Firebase (bawa-attendance)</p>
   </div>
 
   <!-- ================================================= -->
@@ -166,38 +167,38 @@
         <div class="bawa-stripe"></div>
 
         <div class="p-6 sm:p-8">
-          <!-- Brand Logo -->
+          <!-- Brand Header -->
           <div class="flex flex-col items-center text-center mb-5">
             <div class="bawa-logo-slot h-20 flex items-center justify-center mb-2" data-size="large"></div>
             <h1 class="font-heading text-2xl text-textMain leading-tight">BAWA Work Attendance</h1>
             <p class="text-xs text-textMuted mt-0.5">Bali Animal Welfare Association</p>
 
-            <!-- Subtle Mode Indicator Badge -->
-            <div class="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
-              <span id="auth-mode-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border">
+            <!-- Connection Mode Pill -->
+            <div class="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+              <span id="auth-mode-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium border">
                 <span class="w-1.5 h-1.5 rounded-full"></span>
                 <span id="auth-mode-badge-text">Memeriksa mode...</span>
               </span>
             </div>
           </div>
 
-          <!-- Memory-only notice (shown only if localStorage blocked in strict iframe) -->
+          <!-- Memory-only notice (shown only if localStorage blocked) -->
           <div id="auth-memory-notice" class="hidden mb-4 p-3 rounded-2xl bg-brownBrand-soft border border-brownBrand/30 text-brownBrand-dark text-[11px] leading-relaxed">
             <strong>Mode Memori Sesi:</strong> Penyimpanan browser dibatasi oleh sandbox ini. Akun &amp; absensi hanya tersimpan selama tab ini terbuka.
           </div>
 
           <!-- Mode Lokal Info Banner -->
-          <div id="auth-local-banner" class="hidden mb-4 p-3 rounded-2xl bg-tealBrand-soft border border-tealBrand/25 text-tealBrand-dark text-[11px] leading-relaxed flex items-start justify-between gap-2">
+          <div id="auth-local-banner" class="hidden mb-4 p-3 rounded-2xl bg-brownBrand-soft border border-brownBrand/25 text-brownBrand-dark text-[11px] leading-relaxed flex items-start justify-between gap-2">
             <div>
-              <strong>Mode Lokal (Perangkat Ini)</strong><br />
-              Anda dapat langsung membuat banyak akun staf &amp; mencatat absensi tanpa terhalang konfigurasi cloud.
+              <strong>Mode Lokal Sementara</strong><br />
+              Akun &amp; absensi tersimpan di browser ini saja dan belum sinkron ke HP/laptop lain.
             </div>
-            <button id="btn-retry-cloud" type="button" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-white border border-tealBrand/30 text-tealBrand-dark text-[10px] font-medium hover:bg-tealBrand hover:text-white transition-all">
+            <button id="btn-retry-cloud" type="button" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-white border border-brownBrand/30 text-brownBrand-dark text-[10px] font-medium hover:bg-brownBrand hover:text-white transition-all">
               Coba Cloud
             </button>
           </div>
 
-          <!-- Mode Tabs -->
+          <!-- Login / Register Tabs -->
           <div class="grid grid-cols-2 p-1 bg-pageBg rounded-2xl border border-borderSoft mb-5">
             <button id="auth-tab-login" type="button" class="py-2 text-sm font-medium rounded-xl transition-all bg-white text-tealBrand shadow-sm">
               Masuk
@@ -211,7 +212,7 @@
           <div id="auth-error" class="hidden mb-4 p-3.5 rounded-2xl bg-danger-soft border border-danger/25 text-danger text-xs leading-relaxed space-y-2">
             <p id="auth-error-text"></p>
             <button id="btn-switch-local-now" type="button" class="hidden w-full py-2 px-3 rounded-xl bg-tealBrand hover:bg-tealBrand-dark text-white font-heading text-xs shadow-sm transition-all">
-              Gunakan Mode Lokal Sekarang
+              Gunakan Mode Lokal Sementara
             </button>
           </div>
 
@@ -232,12 +233,17 @@
             </div>
 
             <div>
-              <label for="auth-password" class="block text-xs text-textMain font-medium mb-1.5">Password</label>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="auth-password" class="block text-xs text-textMain font-medium">Password</label>
+                <button id="btn-forgot-password" type="button" class="text-[11px] font-medium text-tealBrand hover:text-tealBrand-dark hover:underline transition-colors">
+                  Lupa password?
+                </button>
+              </div>
               <div class="relative">
                 <input id="auth-password" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter"
                   class="w-full px-4 py-2.5 pr-11 rounded-xl bg-pageBg border border-borderSoft text-sm text-textMain placeholder:text-textMuted/60 focus:outline-none focus:ring-2 focus:ring-tealBrand/35 focus:border-tealBrand transition-all" />
                 <button type="button" id="toggle-pw-btn" aria-label="Tampilkan password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-textMuted hover:text-textMain">
-                  <svg id="eye-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                   </svg>
@@ -264,22 +270,67 @@
             </button>
             <div id="debug-panel" class="hidden mt-2.5 p-3 rounded-2xl bg-pageBg border border-borderSoft text-[11px] text-textMuted space-y-1.5 leading-relaxed">
               <div class="flex justify-between gap-2">
-                <span>Mode Autentikasi:</span>
+                <span>Mode Aktif:</span>
                 <strong id="debug-auth-mode" class="text-textMain text-right">Memeriksa...</strong>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span>Project ID:</span>
+                <strong id="debug-project-id" class="text-textMain text-right">—</strong>
               </div>
               <div class="flex justify-between gap-2">
                 <span>Penyimpanan:</span>
                 <strong id="debug-storage-mode" class="text-textMain text-right">LocalStorage</strong>
               </div>
               <div class="flex justify-between gap-2">
-                <span>Konfigurasi Firebase:</span>
-                <strong id="debug-fb-config" class="text-textMain text-right">Tidak tersedia</strong>
+                <span>Verifikasi Email:</span>
+                <strong id="debug-email-verif" class="text-textMain text-right">Opsional</strong>
               </div>
               <div id="debug-last-err-row" class="hidden flex justify-between gap-2 pt-1 border-t border-borderSoft">
-                <span>Kode Error Terakhir:</span>
+                <span>Error Terakhir:</span>
                 <code id="debug-last-err" class="text-danger text-right break-all"></code>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================= -->
+  <!-- EMAIL VERIFICATION GATE (IF REQUIRED === TRUE)    -->
+  <!-- ================================================= -->
+  <div id="verify-gate-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-[430px] animate-fade-in">
+      <div class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card overflow-hidden">
+        <div class="bawa-stripe"></div>
+        <div class="p-6 sm:p-8 text-center">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-brownBrand-soft border border-brownBrand/30 flex items-center justify-center text-brownBrand">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h2 class="font-heading text-2xl text-textMain">Verifikasi Email Anda</h2>
+          <p class="text-xs text-textMuted mt-2 leading-relaxed">
+            Link verifikasi sudah dikirim ke<br />
+            <strong id="gate-user-email" class="text-textMain">email@contoh.com</strong>
+          </p>
+          <p class="text-xs text-textMuted mt-2 leading-relaxed">
+            Buka kotak masuk (<strong>Inbox</strong>) atau folder <strong>Spam</strong>, klik tautan verifikasi, lalu tekan tombol di bawah ini untuk masuk ke aplikasi.
+          </p>
+
+          <div class="mt-6 space-y-2.5">
+            <button id="btn-gate-recheck" type="button"
+              class="w-full py-3 rounded-xl bg-forestBrand hover:bg-forestBrand-dark text-white font-heading text-sm shadow-sm transition-all active:scale-[0.98]">
+              Saya Sudah Verifikasi (Cek Status)
+            </button>
+            <button id="btn-gate-resend" type="button"
+              class="w-full py-2.5 rounded-xl bg-tealBrand-soft hover:bg-tealBrand/15 border border-tealBrand/30 text-tealBrand-dark text-xs font-medium transition-all disabled:opacity-60 disabled:cursor-not-allowed">
+              Kirim Ulang Email Verifikasi
+            </button>
+            <button id="btn-gate-logout" type="button"
+              class="w-full py-2.5 rounded-xl bg-pageBg hover:bg-borderSoft/60 text-textMuted text-xs font-medium transition-all">
+              Keluar
+            </button>
           </div>
         </div>
       </div>
@@ -304,8 +355,12 @@
           </div>
         </div>
 
-        <!-- Header Right: Active indicator + Avatar -->
+        <!-- Header Right: Cloud/Local Sync Pill + Active indicator + Avatar -->
         <div class="flex items-center gap-2 shrink-0">
+          <span id="header-sync-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border">
+            <span class="w-1.5 h-1.5 rounded-full"></span>
+            <span id="header-sync-text">Cloud</span>
+          </span>
           <div id="header-live-pill" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-forestBrand-soft border border-forestBrand/25 text-forestBrand text-[11px] font-medium">
             <span class="w-1.5 h-1.5 rounded-full bg-forestBrand animate-pulse-dot"></span>
             <span id="header-live-text">Aktif</span>
@@ -317,6 +372,31 @@
         </div>
       </div>
     </header>
+
+    <!-- COMPACT EMAIL UNVERIFIED BANNER (WHEN OPTIONAL & NOT VERIFIED) -->
+    <div id="unverified-banner" class="hidden bg-brownBrand-soft border-b border-brownBrand/25">
+      <div class="max-w-[760px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-brownBrand-dark min-w-0">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="leading-snug"><strong>Email belum terverifikasi</strong> — cek Inbox/Spam</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-banner-recheck" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-brownBrand/30 text-brownBrand-dark text-[11px] font-medium hover:bg-forestBrand hover:text-white hover:border-forestBrand transition-all">
+            Cek Status
+          </button>
+          <button id="btn-banner-resend" type="button" class="px-2.5 py-1 rounded-lg bg-brownBrand text-white text-[11px] font-medium hover:bg-brownBrand-dark transition-all disabled:opacity-60">
+            Kirim Ulang
+          </button>
+          <button id="btn-banner-dismiss" type="button" title="Tutup sementara" class="p-1 rounded-lg text-brownBrand-dark/70 hover:text-brownBrand-dark hover:bg-brownBrand/10 transition-all">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
 
     <!-- MAIN CONTENT CONTAINER -->
     <main class="flex-1 w-full max-w-[760px] mx-auto px-4 pt-5 pb-28 space-y-5">
@@ -332,7 +412,7 @@
             <div>
               <div class="flex items-center gap-2">
                 <p class="text-xs text-textMuted">Selamat bekerja,</p>
-                <span id="home-mode-pill" class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-tealBrand-soft text-tealBrand-dark">Lokal</span>
+                <span id="home-mode-pill" class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-forestBrand-soft text-forestBrand-dark">Cloud</span>
               </div>
               <h2 id="greeting-name" class="font-heading text-xl text-textMain leading-tight mt-0.5">Staf BAWA</h2>
             </div>
@@ -348,24 +428,30 @@
           <!-- STATE A: BELUM CLOCK IN -->
           <div id="clock-in-panel" class="pt-5">
             <p class="text-xs text-textMuted mb-2.5">Pilih status kerja hari ini:</p>
-            <div class="grid grid-cols-2 gap-2.5 mb-4">
-              <button type="button" data-mode="WFH" class="mode-pill py-3 px-3 rounded-2xl border-2 text-sm font-medium flex items-center justify-center gap-2 transition-all">
+            <div class="grid grid-cols-3 gap-2 mb-4">
+              <button type="button" data-mode="WFH" class="mode-pill py-3 px-2 rounded-2xl border-2 text-sm font-medium flex items-center justify-center gap-1.5 transition-all">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                 </svg>
                 <span>WFH</span>
               </button>
-              <button type="button" data-mode="WFO" class="mode-pill py-3 px-3 rounded-2xl border-2 text-sm font-medium flex items-center justify-center gap-2 transition-all">
+              <button type="button" data-mode="WFO" class="mode-pill py-3 px-2 rounded-2xl border-2 text-sm font-medium flex items-center justify-center gap-1.5 transition-all">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
                 <span>WFO</span>
               </button>
+              <button type="button" data-mode="Libur" class="mode-pill py-3 px-2 rounded-2xl border-2 text-sm font-medium flex items-center justify-center gap-1.5 transition-all">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>Libur</span>
+              </button>
             </div>
 
             <div class="mb-4">
               <label for="clock-in-note" class="block text-xs text-textMuted mb-1.5">Catatan singkat (opsional)</label>
-              <input id="clock-in-note" type="text" placeholder="Contoh: Shift pagi, koordinasi lapangan, cuti..."
+              <input id="clock-in-note" type="text" placeholder="Contoh: Shift pagi Ubud, Hotline WFH..."
                 class="w-full px-4 py-2.5 rounded-xl bg-pageBg border border-borderSoft text-sm text-textMain placeholder:text-textMuted/60 focus:outline-none focus:ring-2 focus:ring-tealBrand/35 focus:border-tealBrand transition-all" />
             </div>
 
@@ -475,7 +561,6 @@
 
         <!-- Filters Card -->
         <div class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card p-4 space-y-3">
-          <!-- Period Chips -->
           <div class="flex flex-wrap gap-1.5">
             <button data-period="cycle" class="period-chip px-3 py-1.5 rounded-xl text-xs font-medium transition-all">Siklus Kamis–Rabu</button>
             <button data-period="week" class="period-chip px-3 py-1.5 rounded-xl text-xs font-medium transition-all">Minggu Ini (Sen–Min)</button>
@@ -483,7 +568,6 @@
             <button data-period="custom" class="period-chip px-3 py-1.5 rounded-xl text-xs font-medium transition-all">Rentang Kustom</button>
           </div>
 
-          <!-- Period Navigator -->
           <div id="period-nav-bar" class="flex items-center justify-between gap-2 bg-pageBg border border-borderSoft rounded-2xl px-3 py-2">
             <button id="btn-period-prev" type="button" class="px-2.5 py-1 rounded-xl hover:bg-white text-textMain text-xs font-medium transition-all flex items-center gap-1">
               <span>&lt;</span> Sebelumnya
@@ -494,7 +578,6 @@
             </button>
           </div>
 
-          <!-- Custom Date Range -->
           <div id="custom-date-box" class="hidden grid grid-cols-2 gap-3 pt-1">
             <div>
               <label for="filter-from" class="block text-[11px] text-textMuted mb-1">Dari Tanggal</label>
@@ -506,7 +589,6 @@
             </div>
           </div>
 
-          <!-- Mode Filter Pills -->
           <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-borderSoft">
             <span class="text-[11px] text-textMuted mr-1">Filter:</span>
             <button data-status="ALL" class="status-chip px-3 py-1 rounded-full text-xs font-medium transition-all">Semua</button>
@@ -522,19 +604,19 @@
             <div class="w-7 h-1 rounded-full bg-forestBrand mb-2"></div>
             <p class="text-[11px] text-textMuted">Total Jam Kerja</p>
             <p id="kpi-total-hm" class="font-heading text-xl text-forestBrand tabular-nums mt-0.5">0j 0m</p>
-            <p id="kpi-total-dec" class="text-[11px] text-textMuted tabular-nums">0.00 jam</p>
+            <p id="kpi-total-dec" class="text-[11px] text-textMuted tabular-nums">0,00 jam</p>
           </div>
           <div class="bg-cardSurface border border-borderSoft rounded-2xl shadow-card p-3.5">
             <div class="w-7 h-1 rounded-full bg-oliveBrand mb-2"></div>
             <p class="text-[11px] text-textMuted">Hari WFO</p>
             <p id="kpi-wfo-days" class="font-heading text-xl text-oliveBrand-dark tabular-nums mt-0.5">0 hari</p>
-            <p id="kpi-wfo-hours" class="text-[11px] text-textMuted tabular-nums">0.00 jam</p>
+            <p id="kpi-wfo-hours" class="text-[11px] text-textMuted tabular-nums">0,00 jam</p>
           </div>
           <div class="bg-cardSurface border border-borderSoft rounded-2xl shadow-card p-3.5">
             <div class="w-7 h-1 rounded-full bg-tealBrand mb-2"></div>
             <p class="text-[11px] text-textMuted">Hari WFH</p>
             <p id="kpi-wfh-days" class="font-heading text-xl text-tealBrand tabular-nums mt-0.5">0 hari</p>
-            <p id="kpi-wfh-hours" class="text-[11px] text-textMuted tabular-nums">0.00 jam</p>
+            <p id="kpi-wfh-hours" class="text-[11px] text-textMuted tabular-nums">0,00 jam</p>
           </div>
           <div class="bg-cardSurface border border-borderSoft rounded-2xl shadow-card p-3.5">
             <div class="w-7 h-1 rounded-full bg-brownBrand mb-2"></div>
@@ -544,10 +626,10 @@
           </div>
         </div>
 
-        <!-- Optional Target Progress Bar -->
+        <!-- Target Progress Bar -->
         <div id="target-progress-card" class="hidden bg-cardSurface border border-borderSoft rounded-2xl shadow-card p-4">
           <div class="flex items-center justify-between text-xs mb-1.5">
-            <span class="text-textMain font-medium">Progres Target Jam Kerja</span>
+            <span class="text-textMain font-medium">Progres Target Jam Kerja (per Sesi)</span>
             <span id="target-progress-text" class="text-textMuted tabular-nums">0 / 0 jam</span>
           </div>
           <div class="w-full h-2.5 bg-pageBg rounded-full overflow-hidden border border-borderSoft">
@@ -555,20 +637,17 @@
           </div>
         </div>
 
-        <!-- Missing Dates Indicator -->
+        <!-- Missing Dates Reminder -->
         <div id="missing-dates-card" class="hidden bg-brownBrand-soft border border-brownBrand/25 rounded-2xl p-4">
-          <div class="flex items-start justify-between gap-2 mb-2">
-            <div>
-              <p class="font-heading text-sm text-brownBrand-dark">Tanggal Belum Dicatat</p>
-              <p class="text-[11px] text-textMuted">Klik tombol untuk langsung melengkapi absensi yang lupa dicatat.</p>
-            </div>
+          <div class="mb-2">
+            <p class="font-heading text-sm text-brownBrand-dark">Tanggal Belum Dicatat</p>
+            <p class="text-[11px] text-textMuted">Klik tombol untuk langsung melengkapi absensi yang lupa dicatat.</p>
           </div>
           <div id="missing-dates-list" class="flex flex-wrap gap-2 mt-2"></div>
         </div>
 
-        <!-- Attendance Log Card (Mobile Cards + Desktop Table) -->
+        <!-- Attendance Log (Table on md+ / Cards on mobile) -->
         <div class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card overflow-hidden">
-          <!-- Desktop Table -->
           <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
@@ -586,10 +665,8 @@
             </table>
           </div>
 
-          <!-- Mobile Stacked Cards -->
           <div id="rekap-mobile-list" class="md:hidden divide-y divide-borderSoft"></div>
 
-          <!-- Empty State -->
           <div id="rekap-empty" class="hidden py-12 px-6 text-center">
             <p class="font-heading text-base text-textMain">Belum ada catatan pada periode ini</p>
             <p class="text-xs text-textMuted mt-1">Gunakan tab Absen atau tombol + Tambah Manual untuk mulai mencatat.</p>
@@ -603,30 +680,49 @@
       <section id="tab-akun" class="tab-panel hidden animate-fade-in space-y-4">
         <h2 class="font-heading text-xl text-textMain">Akun &amp; Pengaturan</h2>
 
-        <!-- User Profile Card -->
-        <div class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card p-5 flex items-center gap-4">
-          <div id="profile-avatar" class="w-14 h-14 rounded-2xl bg-tealBrand text-white font-heading text-xl flex items-center justify-center shrink-0">
-            U
-          </div>
-          <div class="min-w-0 flex-1">
-            <h3 id="profile-name" class="font-heading text-lg text-textMain truncate">Pengguna</h3>
-            <p id="profile-email" class="text-xs text-textMuted truncate">email@contoh.com</p>
-            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-              <span id="profile-mode-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-tealBrand-soft text-tealBrand-dark text-[11px] font-medium">
-                Mode Lokal (Perangkat Ini)
-              </span>
+        <!-- Profile Card -->
+        <div class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card p-5 space-y-4">
+          <div class="flex items-center gap-4">
+            <div id="profile-avatar" class="w-14 h-14 rounded-2xl bg-tealBrand text-white font-heading text-xl flex items-center justify-center shrink-0">
+              U
             </div>
+            <div class="min-w-0 flex-1">
+              <h3 id="profile-name" class="font-heading text-lg text-textMain truncate">Pengguna</h3>
+              <p id="profile-email" class="text-xs text-textMuted truncate">email@contoh.com</p>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                <span id="profile-verif-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-medium"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Email Verification Actions (Cloud Mode only) -->
+          <div id="profile-verif-actions" class="hidden pt-3 border-t border-borderSoft flex flex-wrap gap-2">
+            <button id="btn-profile-recheck" type="button" class="px-3.5 py-2 rounded-xl bg-forestBrand-soft hover:bg-forestBrand/15 border border-forestBrand/25 text-forestBrand text-xs font-medium transition-all">
+              Cek Ulang
+            </button>
+            <button id="btn-profile-resend" type="button" class="px-3.5 py-2 rounded-xl bg-brownBrand-soft hover:bg-brownBrand/15 border border-brownBrand/25 text-brownBrand-dark text-xs font-medium transition-all disabled:opacity-60">
+              Kirim Ulang
+            </button>
           </div>
         </div>
 
-        <!-- Target Jam Kerja Card -->
+        <!-- Connection Mode Status Card -->
+        <div id="profile-mode-card" class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card p-5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-heading text-base text-textMain">Status Sinkronisasi</h3>
+            <span id="profile-mode-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium"></span>
+          </div>
+          <p id="profile-mode-desc" class="text-xs text-textMuted leading-relaxed"></p>
+        </div>
+
+        <!-- Target Jam per Sesi / Hari Card -->
         <div class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card p-5">
-          <h3 class="font-heading text-base text-textMain mb-1">Target Jam Kerja per Hari</h3>
-          <p class="text-xs text-textMuted mb-3">Opsional (informasional). Digunakan sebagai indikator progres di halaman Rekap.</p>
+          <h3 class="font-heading text-base text-textMain mb-1">Target Jam per Sesi / Hari</h3>
+          <p class="text-xs text-textMuted mb-3">Digunakan sebagai acuan indikator progres di halaman Rekap (default: 6 jam).</p>
           <div class="flex flex-wrap items-center gap-2.5">
-            <input id="setting-target-hours" type="number" min="0" max="24" step="0.5" placeholder="Contoh: 8"
+            <input id="setting-target-hours" type="number" min="0" max="24" step="0.5" placeholder="6"
               class="w-28 px-3.5 py-2 rounded-xl bg-pageBg border border-borderSoft text-sm text-textMain focus:outline-none focus:ring-2 focus:ring-tealBrand/35" />
-            <span class="text-xs text-textMuted">jam / hari kerja</span>
+            <span class="text-xs text-textMuted">jam / sesi</span>
             <button id="btn-save-target" type="button" class="ml-auto px-4 py-2 rounded-xl bg-tealBrand hover:bg-tealBrand-dark text-white text-xs font-medium transition-all">
               Simpan
             </button>
@@ -637,7 +733,7 @@
         <div class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card p-5">
           <h3 class="font-heading text-base text-textMain mb-1">Logo Aplikasi (New-Logo.png)</h3>
           <p class="text-xs text-textMuted mb-3">
-            Jika pratinjau tidak memuat file <code>New-Logo.png</code> secara otomatis, pilih gambar logo dari perangkat untuk disimpan di browser ini.
+            Opsional. Jika file <code>New-Logo.png</code> belum tampil, unggah gambar logo dari perangkat untuk disimpan di browser ini.
           </p>
           <div class="flex flex-col sm:flex-row sm:items-center gap-4">
             <div class="h-16 px-4 rounded-2xl bg-pageBg border border-borderSoft flex items-center justify-center shrink-0">
@@ -656,16 +752,13 @@
           </div>
         </div>
 
-        <!-- Panduan Aktifkan Login Cloud (Multi-HP) -->
+        <!-- Panduan Multi-Akun -->
         <div class="bg-cardSurface border border-borderSoft rounded-3xl shadow-card p-5 space-y-2.5">
-          <h3 class="font-heading text-base text-textMain">Panduan Aktifkan Login Cloud (Multi-HP)</h3>
-          <p class="text-xs text-textMuted leading-relaxed">
-            Saat ini aplikasi mendukung <strong>Mode Cloud Firebase</strong> (otomatis jika konfigurasi Firebase tersedia) dan <strong>Mode Lokal (Perangkat Ini)</strong> sebagai cadangan otomatis.
-          </p>
+          <h3 class="font-heading text-base text-textMain">Panduan Multi-Akun</h3>
           <ul class="text-xs text-textMuted space-y-1.5 leading-relaxed list-disc pl-4">
-            <li>Di <strong>Firebase Console</strong>, buka menu <em>Authentication &gt; Sign-in method</em> lalu aktifkan <strong>Email/Password</strong>.</li>
-            <li>Di menu <em>Authentication &gt; Settings &gt; Authorized domains</em>, tambahkan domain tempat aplikasi ini di-hosting.</li>
-            <li>Jika menggunakan <strong>Mode Lokal</strong>, data tersimpan aman per akun di browser ini — disarankan klik <strong>Export CSV</strong> secara berkala sebagai backup.</li>
+            <li>Setiap rekan kerja cukup membuka alamat yang sama lalu memilih tab <strong>Daftar Akun Baru</strong> memakai email masing-masing.</li>
+            <li>Data absensi disimpan terpisah berdasarkan akun (<code>users/{uid}/attendance</code>), sehingga catatan staf satu tidak bercampur dengan staf lain.</li>
+            <li>Setelah masuk di HP atau laptop dengan email &amp; password yang sama, semua riwayat absensi akan langsung tersinkronisasi secara real-time.</li>
           </ul>
         </div>
 
@@ -703,6 +796,45 @@
         </button>
       </div>
     </nav>
+  </div>
+
+  <!-- ================================================= -->
+  <!-- MODAL: LUPA PASSWORD / RESET PASSWORD             -->
+  <!-- ================================================= -->
+  <div id="modal-reset-pw" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-textMain/40 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-cardSurface rounded-t-3xl sm:rounded-3xl shadow-card overflow-hidden animate-slide-up">
+      <div class="bawa-stripe"></div>
+      <div class="p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-heading text-lg text-textMain">Reset Password</h3>
+          <button type="button" id="btn-close-reset-modal" class="p-1.5 rounded-xl hover:bg-pageBg text-textMuted">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <p class="text-xs text-textMuted leading-relaxed mb-4">
+          Masukkan email akun Anda. Kami akan mengirimkan tautan untuk mengatur ulang password.
+        </p>
+
+        <div id="reset-feedback" class="hidden mb-4 p-3 rounded-2xl text-xs leading-relaxed"></div>
+
+        <form id="reset-pw-form" class="space-y-4">
+          <div>
+            <label for="reset-email-input" class="block text-xs text-textMain font-medium mb-1.5">Email Terdaftar</label>
+            <input id="reset-email-input" type="email" required placeholder="nama@email.com"
+              class="w-full px-4 py-2.5 rounded-xl bg-pageBg border border-borderSoft text-sm text-textMain placeholder:text-textMuted/60 focus:outline-none focus:ring-2 focus:ring-tealBrand/35 focus:border-tealBrand" />
+          </div>
+          <div class="flex gap-2.5">
+            <button type="button" id="btn-cancel-reset" class="flex-1 py-2.5 rounded-xl bg-pageBg hover:bg-borderSoft/50 text-textMain text-sm font-medium transition-all">
+              Tutup
+            </button>
+            <button type="submit" id="btn-submit-reset" class="flex-1 py-2.5 rounded-xl bg-tealBrand hover:bg-tealBrand-dark text-white font-heading text-sm shadow-sm transition-all">
+              Kirim Link Reset
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 
   <!-- ================================================= -->
@@ -802,39 +934,61 @@
   </div>
 
   <!-- ================================================= -->
-  <!-- APPLICATION LOGIC (DUAL-MODE: CLOUD + LOCAL)      -->
+  <!-- APPLICATION LOGIC (FIREBASE v13.5.1 + LOCAL)      -->
   <!-- ================================================= -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import {
       getAuth,
-      signInWithEmailAndPassword,
+      setPersistence,
+      browserLocalPersistence,
       createUserWithEmailAndPassword,
-      updateProfile,
+      signInWithEmailAndPassword,
       signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+      onAuthStateChanged,
+      updateProfile,
+      sendEmailVerification,
+      sendPasswordResetEmail,
+      reload
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import {
       getFirestore,
       collection,
       doc,
+      getDoc,
+      setDoc,
       addDoc,
       updateDoc,
       deleteDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+      onSnapshot,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    // Set ke true jika ingin mewajibkan verifikasi email sebelum masuk dashboard absensi
+    const REQUIRE_EMAIL_VERIFICATION = false;
+
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBfOwZ_5Win8Sf00Y0f4abX4M5hkHzQ0rU",
+      authDomain: "bawa-attendance.firebaseapp.com",
+      projectId: "bawa-attendance",
+      storageBucket: "bawa-attendance.firebasestorage.app",
+      messagingSenderId: "83050457972",
+      appId: "1:83050457972:web:5cd6b25170156a32a25a21",
+      measurementId: "G-H6YJXJH4PL"
+    };
 
     // =========================================================================
-    // SAFE STORAGE WRAPPER (localStorage + In-Memory fallback for strict iframes)
+    // SAFE STORAGE WRAPPER (localStorage + In-Memory Fallback)
     // =========================================================================
     const memoryStore = Object.create(null);
-    let storageType = 'localStorage'; // 'localStorage' | 'memory'
+    let storageType = 'localStorage';
 
     function detectStorage() {
       try {
-        const testKey = '__bawa_test__';
-        window.localStorage.setItem(testKey, '1');
-        window.localStorage.removeItem(testKey);
+        const k = '__bawa_storage_test__';
+        window.localStorage.setItem(k, '1');
+        window.localStorage.removeItem(k);
         storageType = 'localStorage';
       } catch (_) {
         storageType = 'memory';
@@ -851,12 +1005,7 @@
 
     function safeSetStorage(key, value) {
       if (storageType === 'localStorage') {
-        try {
-          window.localStorage.setItem(key, value);
-          return;
-        } catch (_) {
-          storageType = 'memory';
-        }
+        try { window.localStorage.setItem(key, value); return; } catch (_) { storageType = 'memory'; }
       }
       memoryStore[key] = String(value);
     }
@@ -869,7 +1018,7 @@
     }
 
     // =========================================================================
-    // PASSWORD HASHING (Salted Web Crypto SHA-256 + Pure-JS fallback)
+    // PASSWORD HASHING (LOCAL MODE: Salted SHA-256 + Pure-JS fallback)
     // =========================================================================
     function simpleFallbackHash(input) {
       let h1 = 0xdeadbeef ^ input.length;
@@ -887,7 +1036,7 @@
     async function hashPassword(password, salt) {
       const combined = `${salt}::bawa_v1::${password}`;
       try {
-        if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+        if (window.crypto?.subtle && window.TextEncoder) {
           const data = new TextEncoder().encode(combined);
           const buf = await window.crypto.subtle.digest('SHA-256', data);
           const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -899,7 +1048,7 @@
 
     function generateSalt() {
       try {
-        if (window.crypto && window.crypto.getRandomValues) {
+        if (window.crypto?.getRandomValues) {
           const arr = new Uint8Array(12);
           window.crypto.getRandomValues(arr);
           return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -909,8 +1058,31 @@
     }
 
     // =========================================================================
-    // CONSTANTS & FIREBASE INITIALIZATION
+    // FIREBASE CONFIG RESOLUTION (MANUAL_FIREBASE_CONFIG > __firebase_config)
     // =========================================================================
+    function isValidConfigValue(val) {
+      return typeof val === 'string' && val.trim().length > 0 && !val.trim().startsWith('PASTE_');
+    }
+
+    function resolveFirebaseConfig() {
+      if (
+        MANUAL_FIREBASE_CONFIG &&
+        isValidConfigValue(MANUAL_FIREBASE_CONFIG.apiKey) &&
+        isValidConfigValue(MANUAL_FIREBASE_CONFIG.projectId)
+      ) {
+        return MANUAL_FIREBASE_CONFIG;
+      }
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          if (parsed && isValidConfigValue(parsed.apiKey) && isValidConfigValue(parsed.projectId)) {
+            return parsed;
+          }
+        }
+      } catch (_) {}
+      return null;
+    }
+
     const TZ = 'Asia/Makassar'; // WITA
     const LOGO_STORAGE_KEY = 'bawa_custom_logo_dataurl_v1';
     const LOCAL_USERS_KEY = 'bawa_local_users_v2';
@@ -918,31 +1090,23 @@
     const LOCAL_RECORDS_PREFIX = 'bawa_local_records_v2_';
     const LOCAL_SETTINGS_PREFIX = 'bawa_local_settings_v2_';
     const FORCE_LOCAL_KEY = 'bawa_force_local_mode_v1';
+    const DEFAULT_TARGET_HOURS = 6;
 
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'bawa-work-attendance';
-    let firebaseConfig = null;
-    try {
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-      }
-    } catch (_) {
-      firebaseConfig = null;
-    }
-
-    const hasValidFirebaseConfig = !!(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
+    const activeFirebaseConfig = resolveFirebaseConfig();
+    const hasFirebaseConfig = !!activeFirebaseConfig;
     let fbApp = null;
     let auth = null;
     let db = null;
     let firebaseInitError = '';
 
-    if (hasValidFirebaseConfig) {
+    if (hasFirebaseConfig) {
       try {
-        fbApp = initializeApp(firebaseConfig);
+        fbApp = initializeApp(activeFirebaseConfig);
         auth = getAuth(fbApp);
         db = getFirestore(fbApp);
       } catch (err) {
         firebaseInitError = err?.code || err?.message || 'init-failed';
-        console.warn('Firebase init failed, falling back to local mode:', err);
+        console.warn('Firebase init failed:', err);
       }
     }
 
@@ -957,85 +1121,36 @@
     ]);
 
     // =========================================================================
-    // STATE
+    // APP STATE
     // =========================================================================
     const state = {
-      user: null, // { uid, email, displayName, mode: 'cloud' | 'local' }
-      authBackend: (hasValidFirebaseConfig && auth && db && safeGetStorage(FORCE_LOCAL_KEY) !== '1') ? 'cloud' : 'local',
+      user: null, // { uid, email, displayName, emailVerified, mode: 'cloud' | 'local' }
+      authBackend: (hasFirebaseConfig && auth && db && safeGetStorage(FORCE_LOCAL_KEY) !== '1') ? 'cloud' : 'local',
       lastErrorCode: firebaseInitError || '',
       records: [],
       unsubscribeRecords: null,
-      targetHours: 8,
+      dailyTargetHours: DEFAULT_TARGET_HOURS,
       activeTab: 'absen',
-      authMode: 'login', // 'login' | 'register'
-      selectedMode: 'WFH', // 'WFH' | 'WFO'
+      authMode: 'login',
+      selectedMode: 'WFH',
       entryModalMode: 'WFH',
-      rekapPeriod: 'cycle', // 'cycle' | 'week' | 'month' | 'custom'
+      rekapPeriod: 'cycle',
       rekapOffset: 0,
       rekapStatusFilter: 'ALL',
       customFrom: '',
       customTo: '',
       confirmCallback: null,
+      resendCooldownSec: 0,
+      resendCooldownTimer: null,
+      unverifiedBannerDismissed: false,
     };
 
     function isCloudActive() {
-      return state.authBackend === 'cloud' && hasValidFirebaseConfig && !!auth && !!db;
+      return state.authBackend === 'cloud' && hasFirebaseConfig && !!auth && !!db;
     }
 
     // =========================================================================
-    // AUTH UI MODE INDICATOR & TROUBLESHOOTING PANEL
-    // =========================================================================
-    function updateAuthModeUI() {
-      const badge = document.getElementById('auth-mode-badge');
-      const badgeText = document.getElementById('auth-mode-badge-text');
-      const localBanner = document.getElementById('auth-local-banner');
-      const retryCloudBtn = document.getElementById('btn-retry-cloud');
-      const memNotice = document.getElementById('auth-memory-notice');
-
-      const debugMode = document.getElementById('debug-auth-mode');
-      const debugStorage = document.getElementById('debug-storage-mode');
-      const debugFb = document.getElementById('debug-fb-config');
-      const debugErrRow = document.getElementById('debug-last-err-row');
-      const debugErr = document.getElementById('debug-last-err');
-
-      memNotice.classList.toggle('hidden', storageType !== 'memory');
-
-      if (isCloudActive()) {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border bg-forestBrand-soft border-forestBrand/25 text-forestBrand';
-        badge.querySelector('span').className = 'w-1.5 h-1.5 rounded-full bg-forestBrand';
-        badgeText.textContent = 'Cloud Firebase';
-        localBanner.classList.add('hidden');
-        debugMode.textContent = 'Mode Cloud Firebase';
-      } else {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border bg-tealBrand-soft border-tealBrand/30 text-tealBrand-dark';
-        badge.querySelector('span').className = 'w-1.5 h-1.5 rounded-full bg-tealBrand';
-        badgeText.textContent = 'Mode Lokal (Perangkat Ini)';
-        localBanner.classList.remove('hidden');
-        retryCloudBtn.classList.toggle('hidden', !(hasValidFirebaseConfig && auth && db));
-        debugMode.textContent = 'Mode Lokal (Perangkat Ini)';
-      }
-
-      debugStorage.textContent = storageType === 'localStorage' ? 'LocalStorage' : 'Memori Sesi';
-      debugFb.textContent = hasValidFirebaseConfig ? `Tersedia (${firebaseConfig.projectId})` : 'Tidak tersedia';
-
-      if (state.lastErrorCode) {
-        debugErrRow.classList.remove('hidden');
-        debugErr.textContent = state.lastErrorCode;
-      } else {
-        debugErrRow.classList.add('hidden');
-      }
-    }
-
-    function switchToLocalMode(reasonCode = '') {
-      state.authBackend = 'local';
-      if (reasonCode) state.lastErrorCode = reasonCode;
-      safeSetStorage(FORCE_LOCAL_KEY, '1');
-      updateAuthModeUI();
-      showToast('Beralih ke Mode Lokal (Perangkat Ini). Anda bisa langsung daftar & masuk.', 'info');
-    }
-
-    // =========================================================================
-    // LOGO RENDERING WITH RELATIVE PATH + INLINE FALLBACK + UPLOAD
+    // LOGO RENDERING
     // =========================================================================
     function getLogoFallbackMarkup(size) {
       if (size === 'small') {
@@ -1108,11 +1223,7 @@
       const [y, m, d] = dateStr.split('-').map(Number);
       const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
       return new Intl.DateTimeFormat('id-ID', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        timeZone: 'UTC',
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
       }).format(dt);
     }
 
@@ -1120,11 +1231,7 @@
       const [y, m, d] = dateStr.split('-').map(Number);
       const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
       return new Intl.DateTimeFormat('id-ID', {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        timeZone: 'UTC',
+        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
       }).format(dt);
     }
 
@@ -1140,13 +1247,13 @@
       return dt.toISOString().slice(0, 10);
     }
 
-    function diffMinutes(dateStr, inTime, outTime, overnight = false) {
+    function diffMinutes(dateStr, inTime, outTime, isOvernight = false) {
       if (!inTime || !outTime) return 0;
       const [ih, im] = inTime.split(':').map(Number);
       const [oh, om] = outTime.split(':').map(Number);
       let start = ih * 60 + im;
       let end = oh * 60 + om;
-      if (overnight || end < start) end += 24 * 60;
+      if (isOvernight || end < start) end += 24 * 60;
       return Math.max(0, end - start);
     }
 
@@ -1156,13 +1263,19 @@
       return `${h}j ${m}m`;
     }
 
-    function formatDecimalHours(mins) {
+    function formatDecimalHoursID(mins) {
+      return (mins / 60).toFixed(2).replace('.', ',');
+    }
+
+    function formatDecimalHoursCSV(mins) {
       return (mins / 60).toFixed(2);
     }
 
-    function formatElapsedHMS(startIso) {
-      const start = new Date(startIso).getTime();
-      const diffSec = Math.max(0, Math.floor((Date.now() - start) / 1000));
+    function formatElapsedHMS(startTimestamp) {
+      const startMs = typeof startTimestamp === 'number'
+        ? startTimestamp
+        : new Date(startTimestamp).getTime();
+      const diffSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
       const h = String(Math.floor(diffSec / 3600)).padStart(2, '0');
       const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
       const s = String(diffSec % 60).padStart(2, '0');
@@ -1174,6 +1287,14 @@
       const parts = src.split(/\s+/);
       if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
       return src.slice(0, 2).toUpperCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     // =========================================================================
@@ -1195,7 +1316,7 @@
         el.style.opacity = '0';
         el.style.transition = 'opacity 0.25s ease';
         setTimeout(() => el.remove(), 260);
-      }, 3400);
+      }, 3600);
     }
 
     function openConfirmModal(title, message, onOk) {
@@ -1211,33 +1332,204 @@
     }
 
     // =========================================================================
-    // DATA LAYER (FIRESTORE + LOCAL FALLBACK ISOLATED PER UID)
+    // AUTH MODE UI & TROUBLESHOOTING
+    // =========================================================================
+    function updateAuthModeUI() {
+      const badge = document.getElementById('auth-mode-badge');
+      const badgeText = document.getElementById('auth-mode-badge-text');
+      const localBanner = document.getElementById('auth-local-banner');
+      const retryCloudBtn = document.getElementById('btn-retry-cloud');
+      const memNotice = document.getElementById('auth-memory-notice');
+
+      const debugMode = document.getElementById('debug-auth-mode');
+      const debugProj = document.getElementById('debug-project-id');
+      const debugStorage = document.getElementById('debug-storage-mode');
+      const debugVerif = document.getElementById('debug-email-verif');
+      const debugErrRow = document.getElementById('debug-last-err-row');
+      const debugErr = document.getElementById('debug-last-err');
+
+      memNotice.classList.toggle('hidden', storageType !== 'memory');
+
+      if (isCloudActive()) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium border bg-forestBrand-soft border-forestBrand/25 text-forestBrand-dark';
+        badge.querySelector('span').className = 'w-1.5 h-1.5 rounded-full bg-forestBrand';
+        badgeText.textContent = 'Firebase Cloud — bawa-attendance';
+        localBanner.classList.add('hidden');
+        debugMode.textContent = 'Firebase Cloud (v13.5.1)';
+        debugProj.textContent = activeFirebaseConfig.projectId;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium border bg-brownBrand-soft border-brownBrand/30 text-brownBrand-dark';
+        badge.querySelector('span').className = 'w-1.5 h-1.5 rounded-full bg-brownBrand';
+        badgeText.textContent = 'Mode Lokal Sementara';
+        localBanner.classList.remove('hidden');
+        retryCloudBtn.classList.toggle('hidden', !(hasFirebaseConfig && auth && db));
+        debugMode.textContent = 'Mode Lokal';
+        debugProj.textContent = hasFirebaseConfig ? activeFirebaseConfig.projectId : 'Belum diisi';
+      }
+
+      debugStorage.textContent = storageType === 'localStorage' ? 'LocalStorage' : 'Memori Sesi';
+      debugVerif.textContent = REQUIRE_EMAIL_VERIFICATION ? 'Wajib' : 'Opsional';
+
+      if (state.lastErrorCode) {
+        debugErrRow.classList.remove('hidden');
+        debugErr.textContent = state.lastErrorCode;
+      } else {
+        debugErrRow.classList.add('hidden');
+      }
+    }
+
+    function switchToLocalMode(reasonCode = '') {
+      state.authBackend = 'local';
+      if (reasonCode) state.lastErrorCode = reasonCode;
+      safeSetStorage(FORCE_LOCAL_KEY, '1');
+      updateAuthModeUI();
+      showToast('Beralih ke Mode Lokal Sementara.', 'info');
+    }
+
+    // =========================================================================
+    // EMAIL VERIFICATION COOLDOWN & ACTIONS
+    // =========================================================================
+    function updateResendButtons() {
+      const btnIds = ['btn-gate-resend', 'btn-banner-resend', 'btn-profile-resend'];
+      btnIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (state.resendCooldownSec > 0) {
+          el.disabled = true;
+          el.textContent = id === 'btn-banner-resend'
+            ? `Tunggu ${state.resendCooldownSec}d`
+            : `Kirim Ulang (${state.resendCooldownSec} detik)`;
+        } else {
+          el.disabled = false;
+          el.textContent = id === 'btn-banner-resend' || id === 'btn-profile-resend'
+            ? 'Kirim Ulang'
+            : 'Kirim Ulang Email Verifikasi';
+        }
+      });
+    }
+
+    function startResendCooldown(seconds = 60) {
+      state.resendCooldownSec = seconds;
+      if (state.resendCooldownTimer) clearInterval(state.resendCooldownTimer);
+      updateResendButtons();
+      state.resendCooldownTimer = setInterval(() => {
+        state.resendCooldownSec -= 1;
+        if (state.resendCooldownSec <= 0) {
+          clearInterval(state.resendCooldownTimer);
+          state.resendCooldownTimer = null;
+          state.resendCooldownSec = 0;
+        }
+        updateResendButtons();
+      }, 1000);
+    }
+
+    async function handleResendVerification() {
+      if (!isCloudActive() || !auth.currentUser) return;
+      if (state.resendCooldownSec > 0) return;
+      try {
+        await sendEmailVerification(auth.currentUser);
+        showToast(`Link verifikasi dikirim ulang ke ${auth.currentUser.email}. Cek Inbox/Spam.`, 'success');
+        startResendCooldown(60);
+      } catch (err) {
+        const code = err?.code || '';
+        if (code === 'auth/too-many-requests') {
+          showToast('Terlalu banyak permintaan. Tunggu beberapa menit sebelum kirim ulang.', 'warn');
+        } else {
+          showToast('Gagal mengirim ulang email verifikasi.', 'error');
+        }
+      }
+    }
+
+    async function handleRecheckVerification() {
+      if (!isCloudActive() || !auth.currentUser) return;
+      try {
+        await reload(auth.currentUser);
+        const refreshed = auth.currentUser;
+        if (refreshed.emailVerified) {
+          state.user = {
+            uid: refreshed.uid,
+            email: refreshed.email,
+            displayName: refreshed.displayName || refreshed.email.split('@')[0],
+            emailVerified: true,
+            mode: 'cloud',
+          };
+          showToast('Email Anda berhasil terverifikasi!', 'success');
+          enterMainApp(state.user);
+        } else {
+          showToast('Email belum terverifikasi. Pastikan Anda sudah mengklik tautan di Inbox/Spam.', 'warn');
+        }
+      } catch (_) {
+        showToast('Gagal memeriksa status verifikasi. Periksa koneksi internet Anda.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // DATA LAYER (FIRESTORE users/{uid}/attendance + LOCAL FALLBACK)
     // =========================================================================
     function loadLocalRecords(uid) {
-      try {
-        return JSON.parse(safeGetStorage(LOCAL_RECORDS_PREFIX + uid) || '[]');
-      } catch (_) {
-        return [];
-      }
+      try { return JSON.parse(safeGetStorage(LOCAL_RECORDS_PREFIX + uid) || '[]'); }
+      catch (_) { return []; }
     }
 
     function saveLocalRecords(uid, list) {
       safeSetStorage(LOCAL_RECORDS_PREFIX + uid, JSON.stringify(list));
     }
 
-    function loadUserSettings(uid) {
-      try {
-        const raw = safeGetStorage(LOCAL_SETTINGS_PREFIX + uid);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.targetHours = Number(parsed.targetHours) || 0;
-        } else {
-          state.targetHours = 8;
+    async function loadUserProfileAndSettings(uid) {
+      if (isCloudActive()) {
+        try {
+          const userRef = doc(db, 'users', uid);
+          const snap = await getDoc(userRef);
+          if (snap.exists()) {
+            const data = snap.data();
+            const rawTarget = data.dailyTargetHours ?? data.targetHours;
+            state.dailyTargetHours = Number(rawTarget) >= 0 ? Number(rawTarget) : DEFAULT_TARGET_HOURS;
+          } else {
+            state.dailyTargetHours = DEFAULT_TARGET_HOURS;
+            const nowIso = new Date().toISOString();
+            await setDoc(userRef, {
+              displayName: state.user?.displayName || '',
+              email: state.user?.email || '',
+              dailyTargetHours: DEFAULT_TARGET_HOURS,
+              createdAt: nowIso,
+              updatedAt: nowIso,
+            }, { merge: true });
+          }
+        } catch (err) {
+          if (err?.code === 'permission-denied') {
+            showToast('Akses Firestore ditolak. Periksa Firestore Security Rules untuk users/{uid}.', 'error');
+          }
+          state.dailyTargetHours = DEFAULT_TARGET_HOURS;
         }
-      } catch (_) {
-        state.targetHours = 8;
+      } else {
+        try {
+          const raw = safeGetStorage(LOCAL_SETTINGS_PREFIX + uid);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.dailyTargetHours = Number(parsed.dailyTargetHours) >= 0 ? Number(parsed.dailyTargetHours) : DEFAULT_TARGET_HOURS;
+          } else {
+            state.dailyTargetHours = DEFAULT_TARGET_HOURS;
+          }
+        } catch (_) {
+          state.dailyTargetHours = DEFAULT_TARGET_HOURS;
+        }
       }
-      document.getElementById('setting-target-hours').value = state.targetHours > 0 ? state.targetHours : '';
+      document.getElementById('setting-target-hours').value = state.dailyTargetHours > 0 ? state.dailyTargetHours : '';
+    }
+
+    function normalizeRecord(rec) {
+      const modeVal = rec.mode || rec.status || 'WFH';
+      const overnightVal = Boolean(rec.isOvernight ?? rec.overnight);
+      const isAct = rec.status === 'active' || rec.isActive === true;
+      return {
+        ...rec,
+        mode: modeVal,
+        dayName: rec.dayName || (rec.date ? getDayName(rec.date) : ''),
+        isOvernight: overnightVal,
+        isActive: isAct,
+        status: isAct ? 'active' : 'completed',
+        clockInTimestamp: rec.clockInTimestamp || rec.startedAt || null,
+      };
     }
 
     function sortRecordsInPlace() {
@@ -1256,17 +1548,22 @@
       }
 
       if (isCloudActive()) {
-        const colRef = collection(db, 'artifacts', appId, 'users', uid, 'attendance');
-        state.unsubscribeRecords = onSnapshot(colRef, (snapshot) => {
-          state.records = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        const colRef = collection(db, 'users', uid, 'attendance');
+        const q = query(colRef, orderBy('date', 'desc'));
+        state.unsubscribeRecords = onSnapshot(q, (snapshot) => {
+          state.records = snapshot.docs.map(d => normalizeRecord({ id: d.id, ...d.data() }));
           sortRecordsInPlace();
           renderApp();
         }, (err) => {
           console.error('Firestore listener error:', err);
-          showToast('Gagal memuat data cloud. Periksa koneksi internet Anda.', 'error');
+          if (err?.code === 'permission-denied') {
+            showToast('Akses data ditolak oleh Firestore Security Rules. Pastikan aturan owner-only sudah aktif.', 'error');
+          } else {
+            showToast('Gagal memuat data cloud. Periksa koneksi internet Anda.', 'error');
+          }
         });
       } else {
-        state.records = loadLocalRecords(uid);
+        state.records = loadLocalRecords(uid).map(normalizeRecord);
         sortRecordsInPlace();
         renderApp();
       }
@@ -1275,16 +1572,31 @@
     async function addAttendanceRecord(data) {
       if (!state.user) return;
       const uid = state.user.uid;
+      const nowIso = new Date().toISOString();
+      const isAct = Boolean(data.isActive);
       const payload = {
-        ...data,
-        updatedAt: new Date().toISOString(),
-        createdAt: new Date().toISOString(),
+        date: data.date,
+        dayName: getDayName(data.date),
+        mode: data.mode,
+        clockIn: data.clockIn || '',
+        clockOut: data.clockOut || '',
+        isOvernight: Boolean(data.isOvernight),
+        durationMinutes: Number(data.durationMinutes) || 0,
+        note: data.note || '',
+        status: isAct ? 'active' : 'completed',
+        clockInTimestamp: data.clockInTimestamp || null,
+        createdAt: nowIso,
+        updatedAt: nowIso,
       };
+
       if (isCloudActive()) {
-        const colRef = collection(db, 'artifacts', appId, 'users', uid, 'attendance');
+        const colRef = collection(db, 'users', uid, 'attendance');
         await addDoc(colRef, payload);
       } else {
-        const newRec = { id: 'loc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), ...payload };
+        const newRec = normalizeRecord({
+          id: 'loc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          ...payload,
+        });
         state.records.unshift(newRec);
         saveLocalRecords(uid, state.records);
         sortRecordsInPlace();
@@ -1295,14 +1607,21 @@
     async function updateAttendanceRecord(id, patch) {
       if (!state.user) return;
       const uid = state.user.uid;
-      const payload = { ...patch, updatedAt: new Date().toISOString() };
+      const payload = {
+        ...patch,
+        updatedAt: new Date().toISOString(),
+      };
+      if (patch.date) payload.dayName = getDayName(patch.date);
+      if (typeof patch.isActive === 'boolean') {
+        payload.status = patch.isActive ? 'active' : 'completed';
+      }
       if (isCloudActive()) {
-        const ref = doc(db, 'artifacts', appId, 'users', uid, 'attendance', id);
+        const ref = doc(db, 'users', uid, 'attendance', id);
         await updateDoc(ref, payload);
       } else {
         const idx = state.records.findIndex(r => r.id === id);
         if (idx >= 0) {
-          state.records[idx] = { ...state.records[idx], ...payload };
+          state.records[idx] = normalizeRecord({ ...state.records[idx], ...payload });
           saveLocalRecords(uid, state.records);
           sortRecordsInPlace();
           renderApp();
@@ -1314,7 +1633,7 @@
       if (!state.user) return;
       const uid = state.user.uid;
       if (isCloudActive()) {
-        const ref = doc(db, 'artifacts', appId, 'users', uid, 'attendance', id);
+        const ref = doc(db, 'users', uid, 'attendance', id);
         await deleteDoc(ref);
       } else {
         state.records = state.records.filter(r => r.id !== id);
@@ -1324,7 +1643,7 @@
     }
 
     // =========================================================================
-    // AUTH VALIDATION, ERROR MAPPING & DUAL-MODE SUBMIT
+    // AUTH HANDLERS (REGISTER, LOGIN, RESET PASSWORD)
     // =========================================================================
     function clearAuthErrors() {
       document.getElementById('auth-error').classList.add('hidden');
@@ -1350,18 +1669,18 @@
 
     function translateAuthError(code) {
       const map = {
-        'auth/operation-not-allowed': 'Metode login Email/Password belum aktif di proyek Firebase ini.',
-        'auth/admin-restricted-operation': 'Metode login Email/Password belum aktif di proyek Firebase ini.',
-        'auth/unauthorized-domain': 'Domain preview/situs ini belum diizinkan di Authorized Domains Firebase.',
+        'auth/operation-not-allowed': 'Metode login Email/Password belum aktif di Firebase Console.',
+        'auth/admin-restricted-operation': 'Metode login Email/Password belum aktif di Firebase Console.',
+        'auth/unauthorized-domain': 'Domain ini belum diizinkan. Tambahkan mil00mile.github.io di Firebase Console > Authorized domains.',
         'auth/email-already-in-use': 'Email ini sudah terdaftar. Silakan pindah ke tab Masuk.',
         'auth/weak-password': 'Password minimal 6 karakter.',
         'auth/invalid-email': 'Format email tidak valid.',
         'auth/invalid-credential': 'Email atau password tidak sesuai.',
         'auth/wrong-password': 'Email atau password tidak sesuai.',
-        'auth/user-not-found': 'Email atau password tidak sesuai.',
+        'auth/user-not-found': 'Email tidak ditemukan atau belum terdaftar.',
         'auth/too-many-requests': 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.',
-        'auth/network-request-failed': 'Koneksi internet bermasalah atau diblokir oleh sandbox.',
-        'auth/invalid-api-key': 'Konfigurasi Firebase (API Key) tidak valid atau belum lengkap.',
+        'auth/network-request-failed': 'Koneksi internet bermasalah atau diblokir.',
+        'auth/invalid-api-key': 'Konfigurasi Firebase (API Key) tidak valid.',
         'auth/configuration-not-found': 'Konfigurasi Firebase Authentication tidak ditemukan.',
       };
       return map[code] || `Terjadi kendala saat autentikasi (${code || 'tidak diketahui'}).`;
@@ -1386,16 +1705,14 @@
       try { users = JSON.parse(safeGetStorage(LOCAL_USERS_KEY) || '{}'); } catch (_) { users = {}; }
 
       if (mode === 'register') {
-        if (users[email]) {
-          throw { code: 'auth/email-already-in-use' };
-        }
+        if (users[email]) throw { code: 'auth/email-already-in-use' };
         const salt = generateSalt();
         const passwordHash = await hashPassword(password, salt);
         const uid = 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
         const displayName = fullName || email.split('@')[0];
         users[email] = { uid, email, displayName, salt, passwordHash, createdAt: new Date().toISOString() };
         safeSetStorage(LOCAL_USERS_KEY, JSON.stringify(users));
-        const sessionUser = { uid, email, displayName, mode: 'local' };
+        const sessionUser = { uid, email, displayName, emailVerified: false, mode: 'local' };
         safeSetStorage(LOCAL_SESSION_KEY, JSON.stringify(sessionUser));
         return sessionUser;
       } else {
@@ -1403,7 +1720,7 @@
         if (!u) throw { code: 'auth/invalid-credential' };
         const candidateHash = await hashPassword(password, u.salt);
         if (candidateHash !== u.passwordHash) throw { code: 'auth/invalid-credential' };
-        const sessionUser = { uid: u.uid, email: u.email, displayName: u.displayName, mode: 'local' };
+        const sessionUser = { uid: u.uid, email: u.email, displayName: u.displayName, emailVerified: false, mode: 'local' };
         safeSetStorage(LOCAL_SESSION_KEY, JSON.stringify(sessionUser));
         return sessionUser;
       }
@@ -1417,7 +1734,6 @@
       const email = document.getElementById('auth-email').value.trim().toLowerCase();
       const password = document.getElementById('auth-password').value;
 
-      // Inline validation (Bahasa Indonesia)
       let valid = true;
       if (state.authMode === 'register' && fullName.length < 2) {
         showInlineError('err-name', 'Nama Lengkap wajib diisi (minimal 2 karakter).');
@@ -1442,8 +1758,24 @@
             if (fullName) {
               try { await updateProfile(cred.user, { displayName: fullName }); } catch (_) {}
             }
+            const nowIso = new Date().toISOString();
+            try {
+              await setDoc(doc(db, 'users', cred.user.uid), {
+                displayName: fullName || email.split('@')[0],
+                email: cred.user.email,
+                dailyTargetHours: DEFAULT_TARGET_HOURS,
+                createdAt: nowIso,
+                updatedAt: nowIso,
+              }, { merge: true });
+            } catch (_) {}
+            try {
+              await sendEmailVerification(cred.user);
+              showToast(`Akun dibuat! Link verifikasi dikirim ke ${email}. Cek Inbox atau folder Spam.`, 'success');
+              startResendCooldown(60);
+            } catch (_) {
+              showToast('Akun dibuat! Email verifikasi dapat dikirim ulang lewat tab Akun.', 'warn');
+            }
             state.lastErrorCode = '';
-            showToast('Akun Cloud berhasil dibuat. Selamat datang!', 'success');
           } else {
             await signInWithEmailAndPassword(auth, email, password);
             state.lastErrorCode = '';
@@ -1455,7 +1787,7 @@
           onUserSignedIn(sessionUser);
           showToast(
             state.authMode === 'register'
-              ? 'Akun lokal berhasil dibuat & langsung masuk!'
+              ? 'Akun lokal berhasil dibuat!'
               : 'Berhasil masuk ke akun lokal!',
             'success'
           );
@@ -1464,12 +1796,10 @@
         const code = err?.code || 'unknown-error';
         state.lastErrorCode = code;
         updateAuthModeUI();
-
         const isEnvError = isCloudActive() && ENV_FALLBACK_CODES.has(code);
         if (isEnvError) {
-          // Automatically offer & perform seamless fallback for sandbox/config errors
           showAuthAlert(
-            `${translateAuthError(code)} Sistem siap beralih ke Mode Lokal agar Anda tetap bisa membuat akun dan mencatat absensi sekarang.`,
+            `${translateAuthError(code)} Anda bisa mengecek pengaturan di Firebase Console, atau memakai Mode Lokal Sementara untuk mencoba aplikasi.`,
             true
           );
         } else {
@@ -1480,10 +1810,85 @@
       }
     }
 
+    function openResetModal() {
+      const prefill = document.getElementById('auth-email').value.trim();
+      document.getElementById('reset-email-input').value = prefill;
+      const fb = document.getElementById('reset-feedback');
+      fb.classList.add('hidden');
+      fb.textContent = '';
+
+      if (!isCloudActive()) {
+        fb.className = 'mb-4 p-3 rounded-2xl text-xs leading-relaxed bg-brownBrand-soft border border-brownBrand/25 text-brownBrand-dark';
+        fb.textContent = 'Reset password lewat email hanya tersedia pada mode Firebase Cloud. Klik "Coba Cloud" terlebih dahulu.';
+        fb.classList.remove('hidden');
+      }
+      document.getElementById('modal-reset-pw').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('modal-reset-pw').classList.add('hidden');
+    }
+
+    async function handleResetSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('reset-email-input').value.trim().toLowerCase();
+      const fb = document.getElementById('reset-feedback');
+      const btn = document.getElementById('btn-submit-reset');
+
+      if (!isCloudActive()) {
+        fb.className = 'mb-4 p-3 rounded-2xl text-xs leading-relaxed bg-brownBrand-soft border border-brownBrand/25 text-brownBrand-dark';
+        fb.textContent = 'Reset password lewat email memerlukan koneksi Firebase Cloud.';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        fb.className = 'mb-4 p-3 rounded-2xl text-xs leading-relaxed bg-danger-soft border border-danger/25 text-danger';
+        fb.textContent = 'Format email tidak valid.';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+      try {
+        await sendPasswordResetEmail(auth, email);
+        fb.className = 'mb-4 p-3 rounded-2xl text-xs leading-relaxed bg-forestBrand-soft border border-forestBrand/25 text-forestBrand-dark';
+        fb.textContent = `Link reset password sudah dikirim ke ${email}. Cek kotak masuk atau folder Spam.`;
+        fb.classList.remove('hidden');
+        showToast('Link reset password telah dikirim!', 'success');
+      } catch (err) {
+        fb.className = 'mb-4 p-3 rounded-2xl text-xs leading-relaxed bg-danger-soft border border-danger/25 text-danger';
+        fb.textContent = translateAuthError(err?.code);
+        fb.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Link Reset';
+      }
+    }
+
+    // =========================================================================
+    // SESSION TRANSITIONS
+    // =========================================================================
     function onUserSignedIn(userObj) {
       state.user = userObj;
+      state.unverifiedBannerDismissed = false;
       document.getElementById('loading-screen').classList.add('hidden');
       document.getElementById('auth-screen').classList.add('hidden');
+
+      if (isCloudActive() && REQUIRE_EMAIL_VERIFICATION && !userObj.emailVerified) {
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('verify-gate-screen').classList.remove('hidden');
+        document.getElementById('gate-user-email').textContent = userObj.email;
+        updateResendButtons();
+        return;
+      }
+
+      enterMainApp(userObj);
+    }
+
+    function enterMainApp(userObj) {
+      document.getElementById('verify-gate-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
 
       const name = userObj.displayName || userObj.email.split('@')[0];
@@ -1496,22 +1901,56 @@
 
       const isCloud = isCloudActive();
       const homePill = document.getElementById('home-mode-pill');
-      const profileBadge = document.getElementById('profile-mode-badge');
+      const headerSync = document.getElementById('header-sync-pill');
+      const headerSyncText = document.getElementById('header-sync-text');
+      const modeBadge = document.getElementById('profile-mode-badge');
+      const modeDesc = document.getElementById('profile-mode-desc');
+      const verifBadge = document.getElementById('profile-verif-badge');
+      const verifActions = document.getElementById('profile-verif-actions');
+      const unverifiedBanner = document.getElementById('unverified-banner');
+
       if (isCloud) {
-        homePill.textContent = 'Cloud Firebase';
-        homePill.className = 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-forestBrand-soft text-forestBrand';
-        profileBadge.textContent = 'Status: Tersinkronisasi Cloud Firebase';
-        profileBadge.className = 'inline-block px-2.5 py-0.5 rounded-full bg-forestBrand-soft text-forestBrand text-[11px] font-medium';
+        homePill.textContent = 'Cloud';
+        homePill.className = 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-forestBrand-soft text-forestBrand-dark';
+        headerSync.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border bg-forestBrand-soft border-forestBrand/25 text-forestBrand-dark';
+        headerSync.querySelector('span').className = 'w-1.5 h-1.5 rounded-full bg-forestBrand';
+        headerSyncText.textContent = 'Cloud';
+
+        modeBadge.textContent = 'Firebase Cloud — bawa-attendance';
+        modeBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-forestBrand-soft text-forestBrand-dark';
+        modeDesc.textContent = 'Akun & catatan absensi Anda tersinkronisasi secara real-time antar HP dan laptop.';
+
+        verifBadge.classList.remove('hidden');
+        if (userObj.emailVerified) {
+          verifBadge.textContent = 'Terverifikasi';
+          verifBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-forestBrand-soft text-forestBrand-dark border border-forestBrand/25';
+          verifActions.classList.add('hidden');
+          unverifiedBanner.classList.add('hidden');
+        } else {
+          verifBadge.textContent = 'Belum Terverifikasi';
+          verifBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-brownBrand-soft text-brownBrand-dark border border-brownBrand/30';
+          verifActions.classList.remove('hidden');
+          unverifiedBanner.classList.toggle('hidden', state.unverifiedBannerDismissed);
+          updateResendButtons();
+        }
       } else {
-        homePill.textContent = storageType === 'memory' ? 'Memori Sesi' : 'Mode Lokal';
-        homePill.className = 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-tealBrand-soft text-tealBrand-dark';
-        profileBadge.textContent = storageType === 'memory'
-          ? 'Status: Mode Memori Sesi (sementara)'
-          : 'Status: Mode Lokal (Perangkat Ini)';
-        profileBadge.className = 'inline-block px-2.5 py-0.5 rounded-full bg-tealBrand-soft text-tealBrand-dark text-[11px] font-medium';
+        homePill.textContent = 'Lokal';
+        homePill.className = 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-brownBrand-soft text-brownBrand-dark';
+        headerSync.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border bg-brownBrand-soft border-brownBrand/30 text-brownBrand-dark';
+        headerSync.querySelector('span').className = 'w-1.5 h-1.5 rounded-full bg-brownBrand';
+        headerSyncText.textContent = 'Lokal';
+
+        modeBadge.textContent = 'Mode Lokal';
+        modeBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-brownBrand-soft text-brownBrand-dark';
+        modeDesc.textContent = storageType === 'memory'
+          ? 'Penyimpanan dibatasi sandbox; data hanya tersimpan selama tab ini terbuka.'
+          : 'Data absensi dan akun tersimpan di browser perangkat ini saja. Disarankan rutin melakukan Export CSV.';
+        verifBadge.classList.add('hidden');
+        verifActions.classList.add('hidden');
+        unverifiedBanner.classList.add('hidden');
       }
 
-      loadUserSettings(userObj.uid);
+      loadUserProfileAndSettings(userObj.uid);
       subscribeAttendance(userObj.uid);
       switchTab(state.activeTab);
     }
@@ -1525,12 +1964,13 @@
       }
       document.getElementById('loading-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('verify-gate-screen').classList.add('hidden');
       document.getElementById('auth-screen').classList.remove('hidden');
       updateAuthModeUI();
     }
 
     // =========================================================================
-    // UI NAVIGATION & STYLING HELPERS
+    // UI HELPERS & NAVIGATION
     // =========================================================================
     function switchTab(tab) {
       state.activeTab = tab;
@@ -1547,11 +1987,11 @@
       if (tab === 'rekap') renderRekap();
     }
 
-    function getStatusBadgeHTML(status) {
-      if (status === 'WFH') {
+    function getStatusBadgeHTML(mode) {
+      if (mode === 'WFH') {
         return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-tealBrand-soft text-tealBrand-dark border border-tealBrand/20">WFH</span>`;
       }
-      if (status === 'WFO') {
+      if (mode === 'WFO') {
         return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-oliveBrand-soft text-oliveBrand-dark border border-oliveBrand/30">WFO</span>`;
       }
       return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-brownBrand-soft text-brownBrand-dark border border-brownBrand/30">Libur</span>`;
@@ -1561,15 +2001,24 @@
       document.querySelectorAll('.mode-pill').forEach(btn => {
         const m = btn.dataset.mode;
         const selected = m === state.selectedMode;
-        btn.className = 'mode-pill py-3 px-3 rounded-2xl border-2 text-sm font-medium flex items-center justify-center gap-2 transition-all';
+        btn.className = 'mode-pill py-3 px-2 rounded-2xl border-2 text-sm font-medium flex items-center justify-center gap-1.5 transition-all';
         if (m === 'WFH') {
           btn.classList.add(...(selected ? ['bg-tealBrand-soft', 'border-tealBrand', 'text-tealBrand-dark'] : ['bg-pageBg', 'border-borderSoft', 'text-textMuted']));
-        } else {
+        } else if (m === 'WFO') {
           btn.classList.add(...(selected ? ['bg-oliveBrand-soft', 'border-oliveBrand', 'text-oliveBrand-dark'] : ['bg-pageBg', 'border-borderSoft', 'text-textMuted']));
+        } else {
+          btn.classList.add(...(selected ? ['bg-brownBrand-soft', 'border-brownBrand', 'text-brownBrand-dark'] : ['bg-pageBg', 'border-borderSoft', 'text-textMuted']));
         }
       });
 
-      document.getElementById('btn-clock-in-label').textContent = `Clock In (${state.selectedMode})`;
+      const clockInBtn = document.getElementById('btn-clock-in');
+      const clockInLabel = document.getElementById('btn-clock-in-label');
+      if (state.selectedMode === 'Libur') {
+        clockInBtn.classList.add('hidden');
+      } else {
+        clockInBtn.classList.remove('hidden');
+        clockInLabel.textContent = `Clock In (${state.selectedMode})`;
+      }
     }
 
     // =========================================================================
@@ -1591,10 +2040,10 @@
         outPanel.classList.remove('hidden');
         headerPill.classList.remove('hidden');
         headerPill.classList.add('flex');
-        document.getElementById('header-live-text').textContent = `${active.status} Aktif`;
-        document.getElementById('active-mode-badge').textContent = active.status;
+        document.getElementById('header-live-text').textContent = `${active.mode} Aktif`;
+        document.getElementById('active-mode-badge').textContent = active.mode;
         document.getElementById('active-start-info').textContent = `Clock In pukul ${active.clockIn} WITA`;
-        document.getElementById('elapsed-timer').textContent = formatElapsedHMS(active.startedAt || new Date().toISOString());
+        document.getElementById('elapsed-timer').textContent = formatElapsedHMS(active.clockInTimestamp || Date.now());
         const noteInput = document.getElementById('active-note-input');
         if (document.activeElement !== noteInput) {
           noteInput.value = active.note || '';
@@ -1610,9 +2059,9 @@
       const todayList = state.records.filter(r => r.date === now.dateStr);
       let todayMins = 0;
       todayList.forEach(r => {
-        if (r.status !== 'Libur' && !r.isActive) todayMins += (Number(r.durationMinutes) || 0);
+        if (r.mode !== 'Libur' && !r.isActive) todayMins += (Number(r.durationMinutes) || 0);
       });
-      document.getElementById('today-total-summary').textContent = `Total hari ini: ${formatDurationHM(todayMins)} (${formatDecimalHours(todayMins)} jam)`;
+      document.getElementById('today-total-summary').textContent = `Total hari ini: ${formatDurationHM(todayMins)} (${formatDecimalHoursID(todayMins)} jam)`;
 
       const listEl = document.getElementById('today-activity-list');
       if (todayList.length === 0) {
@@ -1621,7 +2070,7 @@
       }
 
       listEl.innerHTML = todayList.map(r => {
-        const isLibur = r.status === 'Libur';
+        const isLibur = r.mode === 'Libur';
         const timeRange = isLibur
           ? 'Tidak bekerja (Off)'
           : (r.isActive ? `${r.clockIn} – sedang berjalan` : `${r.clockIn || '--:--'} – ${r.clockOut || '--:--'}`);
@@ -1630,7 +2079,7 @@
           <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-pageBg border border-borderSoft">
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                ${getStatusBadgeHTML(r.status)}
+                ${getStatusBadgeHTML(r.mode)}
                 <span class="text-xs font-medium text-textMain tabular-nums">${timeRange}</span>
               </div>
               ${r.note ? `<p class="text-[11px] text-textMuted mt-1 truncate">${escapeHtml(r.note)}</p>` : ''}
@@ -1642,7 +2091,7 @@
     }
 
     // =========================================================================
-    // PERIOD RANGE CALCULATIONS (DEFAULT: SIKLUS KAMIS-RABU)
+    // PERIOD RANGE & RENDER: TAB 2 (REKAP)
     // =========================================================================
     function getPeriodRange() {
       const today = getWitaParts().dateStr;
@@ -1686,14 +2135,11 @@
       const range = getPeriodRange();
       return state.records.filter(r => {
         if (r.date < range.from || r.date > range.to) return false;
-        if (state.rekapStatusFilter !== 'ALL' && r.status !== state.rekapStatusFilter) return false;
+        if (state.rekapStatusFilter !== 'ALL' && r.mode !== state.rekapStatusFilter) return false;
         return true;
       });
     }
 
-    // =========================================================================
-    // RENDER: TAB 2 (REKAP)
-    // =========================================================================
     function renderRekap() {
       document.querySelectorAll('.period-chip').forEach(btn => {
         const active = btn.dataset.period === state.rekapPeriod;
@@ -1715,34 +2161,34 @@
       document.getElementById('active-period-label').textContent = range.label;
 
       const dateRangeRecords = state.records.filter(r => r.date >= range.from && r.date <= range.to);
-      let totalMins = 0, wfoMins = 0, wfhMins = 0;
+      let totalMins = 0, wfoMins = 0, wfhMins = 0, completedSessions = 0;
       const wfoDays = new Set(), wfhDays = new Set(), liburDays = new Set(), loggedDates = new Set();
       const dailyTotals = {};
 
       dateRangeRecords.forEach(r => {
         loggedDates.add(r.date);
-        const mins = r.status !== 'Libur' && !r.isActive ? (Number(r.durationMinutes) || 0) : 0;
+        const mins = r.mode !== 'Libur' && !r.isActive ? (Number(r.durationMinutes) || 0) : 0;
+        if (r.mode !== 'Libur' && !r.isActive) completedSessions++;
         totalMins += mins;
         dailyTotals[r.date] = (dailyTotals[r.date] || 0) + mins;
-        if (r.status === 'WFO') { wfoMins += mins; wfoDays.add(r.date); }
-        else if (r.status === 'WFH') { wfhMins += mins; wfhDays.add(r.date); }
-        else if (r.status === 'Libur') { liburDays.add(r.date); }
+        if (r.mode === 'WFO') { wfoMins += mins; wfoDays.add(r.date); }
+        else if (r.mode === 'WFH') { wfhMins += mins; wfhDays.add(r.date); }
+        else if (r.mode === 'Libur') { liburDays.add(r.date); }
       });
 
       document.getElementById('kpi-total-hm').textContent = formatDurationHM(totalMins);
-      document.getElementById('kpi-total-dec').textContent = `${formatDecimalHours(totalMins)} jam`;
+      document.getElementById('kpi-total-dec').textContent = `${formatDecimalHoursID(totalMins)} jam`;
       document.getElementById('kpi-wfo-days').textContent = `${wfoDays.size} hari`;
-      document.getElementById('kpi-wfo-hours').textContent = `${formatDecimalHours(wfoMins)} jam`;
+      document.getElementById('kpi-wfo-hours').textContent = `${formatDecimalHoursID(wfoMins)} jam`;
       document.getElementById('kpi-wfh-days').textContent = `${wfhDays.size} hari`;
-      document.getElementById('kpi-wfh-hours').textContent = `${formatDecimalHours(wfhMins)} jam`;
+      document.getElementById('kpi-wfh-hours').textContent = `${formatDecimalHoursID(wfhMins)} jam`;
       document.getElementById('kpi-libur-days').textContent = `${liburDays.size} hari`;
 
       const targetCard = document.getElementById('target-progress-card');
-      const workDaysCount = new Set([...wfoDays, ...wfhDays]).size;
-      if (state.targetHours > 0 && workDaysCount > 0) {
-        const targetTotalMins = workDaysCount * state.targetHours * 60;
+      if (state.dailyTargetHours > 0 && completedSessions > 0) {
+        const targetTotalMins = completedSessions * state.dailyTargetHours * 60;
         const pct = Math.min(100, Math.round((totalMins / targetTotalMins) * 100));
-        document.getElementById('target-progress-text').textContent = `${formatDecimalHours(totalMins)} / ${formatDecimalHours(targetTotalMins)} jam (${pct}%)`;
+        document.getElementById('target-progress-text').textContent = `${formatDecimalHoursID(totalMins)} / ${formatDecimalHoursID(targetTotalMins)} jam (${pct}%)`;
         document.getElementById('target-progress-bar').style.width = `${pct}%`;
         targetCard.classList.remove('hidden');
       } else {
@@ -1791,7 +2237,7 @@
       rows.forEach(r => { sessionCountByDate[r.date] = (sessionCountByDate[r.date] || 0) + 1; });
 
       tableBody.innerHTML = rows.map(r => {
-        const isLibur = r.status === 'Libur';
+        const isLibur = r.mode === 'Libur';
         const durText = isLibur ? '—' : (r.isActive ? 'Live' : formatDurationHM(r.durationMinutes || 0));
         const multiNote = sessionCountByDate[r.date] > 1
           ? `<div class="text-[10px] text-forestBrand font-medium mt-0.5">Total tgl: ${formatDurationHM(dailyTotals[r.date] || 0)}</div>`
@@ -1802,7 +2248,7 @@
               <div class="font-medium text-textMain">${formatIndonesianDateShort(r.date)}</div>
               ${multiNote}
             </td>
-            <td class="py-3 px-3">${getStatusBadgeHTML(r.status)}</td>
+            <td class="py-3 px-3">${getStatusBadgeHTML(r.mode)}</td>
             <td class="py-3 px-3 tabular-nums text-textMain">${isLibur ? '—' : (r.clockIn || '—')}</td>
             <td class="py-3 px-3 tabular-nums text-textMain">${isLibur ? '—' : (r.isActive ? 'Aktif' : (r.clockOut || '—'))}</td>
             <td class="py-3 px-3 tabular-nums font-medium ${r.isActive ? 'text-forestBrand' : 'text-textMain'}">${durText}</td>
@@ -1816,7 +2262,7 @@
       }).join('');
 
       mobileList.innerHTML = rows.map(r => {
-        const isLibur = r.status === 'Libur';
+        const isLibur = r.mode === 'Libur';
         const durText = isLibur ? 'Libur' : (r.isActive ? 'Live' : formatDurationHM(r.durationMinutes || 0));
         return `
           <div class="p-4 space-y-2">
@@ -1824,7 +2270,7 @@
               <div>
                 <p class="font-medium text-sm text-textMain">${formatIndonesianDateShort(r.date)}</p>
                 <div class="flex items-center gap-2 mt-1">
-                  ${getStatusBadgeHTML(r.status)}
+                  ${getStatusBadgeHTML(r.mode)}
                   <span class="text-xs text-textMuted tabular-nums">
                     ${isLibur ? 'Tidak bekerja' : `${r.clockIn || '--:--'} – ${r.isActive ? 'Aktif' : (r.clockOut || '--:--')}`}
                   </span>
@@ -1890,7 +2336,7 @@
       const outVal = document.getElementById('entry-out').value;
       const overnight = document.getElementById('entry-overnight').checked;
       const mins = diffMinutes(dateVal, inVal, outVal, overnight);
-      document.getElementById('entry-duration-preview').textContent = `${formatDurationHM(mins)} (${formatDecimalHours(mins)} jam)`;
+      document.getElementById('entry-duration-preview').textContent = `${formatDurationHM(mins)} (${formatDecimalHoursID(mins)} jam)`;
     }
 
     function openEntryModal(editId = null, prefillDate = null) {
@@ -1905,9 +2351,9 @@
         document.getElementById('entry-date').value = rec.date;
         document.getElementById('entry-in').value = rec.clockIn || '08:00';
         document.getElementById('entry-out').value = rec.clockOut || '17:00';
-        document.getElementById('entry-overnight').checked = !!rec.overnight;
+        document.getElementById('entry-overnight').checked = !!rec.isOvernight;
         document.getElementById('entry-note').value = rec.note || '';
-        setEntryModalMode(rec.status || 'WFH');
+        setEntryModalMode(rec.mode || 'WFH');
       } else {
         title.textContent = 'Tambah Absensi Manual';
         document.getElementById('entry-date').value = prefillDate || getWitaParts().dateStr;
@@ -1928,20 +2374,20 @@
       e.preventDefault();
       const id = document.getElementById('entry-id').value;
       const date = document.getElementById('entry-date').value;
-      const status = state.entryModalMode;
+      const mode = state.entryModalMode;
       const note = document.getElementById('entry-note').value.trim();
-      const isLibur = status === 'Libur';
+      const isLibur = mode === 'Libur';
       const clockIn = isLibur ? '' : document.getElementById('entry-in').value;
       const clockOut = isLibur ? '' : document.getElementById('entry-out').value;
-      const overnight = isLibur ? false : document.getElementById('entry-overnight').checked;
+      const isOvernight = isLibur ? false : document.getElementById('entry-overnight').checked;
 
       if (!isLibur && (!clockIn || !clockOut)) {
         showToast('Mohon isi jam Clock In dan Clock Out.', 'warn');
         return;
       }
 
-      const durationMinutes = isLibur ? 0 : diffMinutes(date, clockIn, clockOut, overnight);
-      const data = { date, status, clockIn, clockOut, overnight, durationMinutes, note, isActive: false };
+      const durationMinutes = isLibur ? 0 : diffMinutes(date, clockIn, clockOut, isOvernight);
+      const data = { date, mode, clockIn, clockOut, isOvernight, durationMinutes, note, isActive: false };
 
       try {
         if (id) {
@@ -1970,20 +2416,19 @@
       const header = ['Tanggal', 'Hari', 'Status', 'Clock In', 'Clock Out', 'Durasi (Jam:Menit)', 'Durasi (Desimal)', 'Catatan'];
       const lines = [header.join(',')];
       rows.slice().reverse().forEach(r => {
-        const isLibur = r.status === 'Libur';
+        const isLibur = r.mode === 'Libur';
         const hm = isLibur ? '0j 0m' : (r.isActive ? 'Aktif' : formatDurationHM(r.durationMinutes || 0));
-        const dec = isLibur || r.isActive ? '0.00' : formatDecimalHours(r.durationMinutes || 0);
-        const cols = [
+        const dec = isLibur || r.isActive ? '0.00' : formatDecimalHoursCSV(r.durationMinutes || 0);
+        lines.push([
           r.date,
           `"${getDayName(r.date)}"`,
-          r.status,
+          r.mode,
           isLibur ? '' : (r.clockIn || ''),
           isLibur ? '' : (r.clockOut || ''),
           `"${hm}"`,
           dec,
           `"${(r.note || '').replace(/"/g, '""')}"`
-        ];
-        lines.push(cols.join(','));
+        ].join(','));
       });
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -2018,26 +2463,25 @@
 
       rows.forEach(r => {
         const dShort = formatIndonesianDateShort(r.date);
-        if (r.status === 'Libur') {
+        if (r.mode === 'Libur') {
           liburD.add(r.date);
           lines.push(`• ${dShort}: *Libur*${r.note ? ` (${r.note})` : ''}`);
         } else {
-          if (r.status === 'WFH') wfhD.add(r.date);
-          if (r.status === 'WFO') wfoD.add(r.date);
+          if (r.mode === 'WFH') wfhD.add(r.date);
+          if (r.mode === 'WFO') wfoD.add(r.date);
           const mins = r.isActive ? 0 : (Number(r.durationMinutes) || 0);
           totalMins += mins;
           const dur = r.isActive ? 'Sedang aktif' : formatDurationHM(mins);
-          lines.push(`• ${dShort}: *${r.status}* | ${r.clockIn || '--:--'}–${r.isActive ? 'Aktif' : (r.clockOut || '--:--')} (${dur})${r.note ? ` - ${r.note}` : ''}`);
+          lines.push(`• ${dShort}: *${r.mode}* | ${r.clockIn || '--:--'}–${r.isActive ? 'Aktif' : (r.clockOut || '--:--')} (${dur})${r.note ? ` - ${r.note}` : ''}`);
         }
       });
 
       lines.push(`--------------------------------`);
-      lines.push(`Total Jam Kerja: *${formatDurationHM(totalMins)}* (${formatDecimalHours(totalMins)} jam)`);
+      lines.push(`Total Jam Kerja: *${formatDurationHM(totalMins)}* (${formatDecimalHoursID(totalMins)} jam)`);
       lines.push(`WFO: ${wfoD.size} hari | WFH: ${wfhD.size} hari | Libur: ${liburD.size} hari`);
 
-      const text = lines.join('\n');
       const ta = document.createElement('textarea');
-      ta.value = text;
+      ta.value = lines.join('\n');
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
@@ -2051,30 +2495,19 @@
       ta.remove();
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
     function renderApp() {
       renderAbsen();
       if (state.activeTab === 'rekap') renderRekap();
     }
 
-    // =========================================================================
-    // LIVE CLOCK TICKER
-    // =========================================================================
     function startLiveClock() {
       const tick = () => {
         const now = getWitaParts();
         document.getElementById('live-clock').textContent = now.clockStr;
         document.getElementById('live-date').textContent = formatIndonesianDateLong(now.dateStr);
         const active = getActiveSession();
-        if (active && active.startedAt) {
-          document.getElementById('elapsed-timer').textContent = formatElapsedHMS(active.startedAt);
+        if (active && active.clockInTimestamp) {
+          document.getElementById('elapsed-timer').textContent = formatElapsedHMS(active.clockInTimestamp);
         }
       };
       tick();
@@ -2082,16 +2515,16 @@
     }
 
     // =========================================================================
-    // WIRE EVENT LISTENERS
+    // WIRE ALL EVENT LISTENERS
     // =========================================================================
     function bindEvents() {
-      // Auth tabs
       document.getElementById('auth-tab-login').addEventListener('click', () => {
         state.authMode = 'login';
         document.getElementById('auth-tab-login').className = 'py-2 text-sm font-medium rounded-xl transition-all bg-white text-tealBrand shadow-sm';
         document.getElementById('auth-tab-register').className = 'py-2 text-sm font-medium rounded-xl transition-all text-textMuted hover:text-textMain';
         document.getElementById('auth-name-group').classList.add('hidden');
         document.getElementById('pw-hint').classList.add('hidden');
+        document.getElementById('btn-forgot-password').classList.remove('hidden');
         document.getElementById('auth-submit-label').textContent = 'Masuk';
         document.getElementById('auth-password').setAttribute('autocomplete', 'current-password');
         clearAuthErrors();
@@ -2103,6 +2536,7 @@
         document.getElementById('auth-tab-login').className = 'py-2 text-sm font-medium rounded-xl transition-all text-textMuted hover:text-textMain';
         document.getElementById('auth-name-group').classList.remove('hidden');
         document.getElementById('pw-hint').classList.remove('hidden');
+        document.getElementById('btn-forgot-password').classList.add('hidden');
         document.getElementById('auth-submit-label').textContent = 'Daftar Akun Baru';
         document.getElementById('auth-password').setAttribute('autocomplete', 'new-password');
         clearAuthErrors();
@@ -2115,28 +2549,47 @@
 
       document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
 
+      // Forgot / Reset Password Modal
+      document.getElementById('btn-forgot-password').addEventListener('click', openResetModal);
+      document.getElementById('btn-close-reset-modal').addEventListener('click', closeResetModal);
+      document.getElementById('btn-cancel-reset').addEventListener('click', closeResetModal);
+      document.getElementById('reset-pw-form').addEventListener('submit', handleResetSubmit);
+
+      // Email Verification buttons
+      ['btn-gate-recheck', 'btn-banner-recheck', 'btn-profile-recheck'].forEach(id => {
+        document.getElementById(id).addEventListener('click', handleRecheckVerification);
+      });
+      ['btn-gate-resend', 'btn-banner-resend', 'btn-profile-resend'].forEach(id => {
+        document.getElementById(id).addEventListener('click', handleResendVerification);
+      });
+      document.getElementById('btn-banner-dismiss').addEventListener('click', () => {
+        state.unverifiedBannerDismissed = true;
+        document.getElementById('unverified-banner').classList.add('hidden');
+      });
+      document.getElementById('btn-gate-logout').addEventListener('click', async () => {
+        if (isCloudActive()) { try { await signOut(auth); } catch (_) {} }
+      });
+
+      // Mode switch buttons
       document.getElementById('btn-switch-local-now').addEventListener('click', () => {
         clearAuthErrors();
         switchToLocalMode(state.lastErrorCode);
       });
-
       document.getElementById('btn-retry-cloud').addEventListener('click', () => {
-        if (hasValidFirebaseConfig && auth && db) {
+        if (hasFirebaseConfig && auth && db) {
           state.authBackend = 'cloud';
           state.lastErrorCode = '';
           safeRemoveStorage(FORCE_LOCAL_KEY);
           clearAuthErrors();
           updateAuthModeUI();
-          showToast('Kembali mencoba mode Cloud Firebase.', 'info');
+          showToast('Kembali mencoba mode Firebase Cloud.', 'info');
         }
       });
 
-      // Troubleshooting toggle
+      // Troubleshooting Panel
       document.getElementById('btn-toggle-debug').addEventListener('click', () => {
-        const panel = document.getElementById('debug-panel');
-        const chev = document.getElementById('debug-chevron');
-        panel.classList.toggle('hidden');
-        chev.classList.toggle('rotate-180');
+        document.getElementById('debug-panel').classList.toggle('hidden');
+        document.getElementById('debug-chevron').classList.toggle('rotate-180');
       });
 
       // Navigation
@@ -2145,7 +2598,7 @@
       });
       document.getElementById('header-avatar-btn').addEventListener('click', () => switchTab('akun'));
 
-      // Absen mode pills
+      // Absen Mode Pills
       document.querySelectorAll('.mode-pill').forEach(btn => {
         btn.addEventListener('click', () => {
           state.selectedMode = btn.dataset.mode;
@@ -2155,17 +2608,19 @@
 
       // Clock In / Tandai Libur
       document.getElementById('btn-clock-in').addEventListener('click', async () => {
+        if (state.selectedMode === 'Libur') return;
         const now = getWitaParts();
         const note = document.getElementById('clock-in-note').value.trim();
         await addAttendanceRecord({
           date: now.dateStr,
-          status: state.selectedMode,
+          mode: state.selectedMode,
           clockIn: now.timeStr,
           clockOut: '',
+          isOvernight: false,
           durationMinutes: 0,
           note,
           isActive: true,
-          startedAt: new Date().toISOString(),
+          clockInTimestamp: Date.now(),
         });
         document.getElementById('clock-in-note').value = '';
         showToast(`Clock In ${state.selectedMode} pukul ${now.timeStr} WITA.`, 'success');
@@ -2176,12 +2631,14 @@
         const note = document.getElementById('clock-in-note').value.trim();
         await addAttendanceRecord({
           date: now.dateStr,
-          status: 'Libur',
+          mode: 'Libur',
           clockIn: '',
           clockOut: '',
+          isOvernight: false,
           durationMinutes: 0,
           note,
           isActive: false,
+          clockInTimestamp: null,
         });
         document.getElementById('clock-in-note').value = '';
         showToast('Hari ini ditandai Libur / Off.', 'success');
@@ -2200,11 +2657,11 @@
         if (!active) return;
         const now = getWitaParts();
         const note = document.getElementById('active-note-input').value.trim();
-        const overnight = now.dateStr > active.date;
-        const mins = diffMinutes(active.date, active.clockIn, now.timeStr, overnight);
+        const isOvernight = now.dateStr > active.date;
+        const mins = diffMinutes(active.date, active.clockIn, now.timeStr, isOvernight);
         await updateAttendanceRecord(active.id, {
           clockOut: now.timeStr,
-          overnight,
+          isOvernight,
           durationMinutes: mins,
           note,
           isActive: false,
@@ -2212,7 +2669,7 @@
         showToast(`Clock Out berhasil! Durasi: ${formatDurationHM(mins)}.`, 'success');
       });
 
-      // Manual modal triggers
+      // Manual Modal
       document.getElementById('btn-open-manual-home').addEventListener('click', () => openEntryModal());
       document.getElementById('btn-add-manual').addEventListener('click', () => openEntryModal());
       document.getElementById('btn-close-entry-modal').addEventListener('click', closeEntryModal);
@@ -2226,7 +2683,7 @@
         document.getElementById(id).addEventListener('change', updateEntryDurationPreview);
       });
 
-      // Rekap filters
+      // Rekap Filters
       document.querySelectorAll('.period-chip').forEach(btn => {
         btn.addEventListener('click', () => {
           state.rekapPeriod = btn.dataset.period;
@@ -2253,17 +2710,29 @@
       document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
       document.getElementById('btn-copy-wa').addEventListener('click', copyWhatsAppSummary);
 
-      // Settings: Target Hours
-      document.getElementById('btn-save-target').addEventListener('click', () => {
+      // Save Target Hours
+      document.getElementById('btn-save-target').addEventListener('click', async () => {
         if (!state.user) return;
-        const val = parseFloat(document.getElementById('setting-target-hours').value) || 0;
-        state.targetHours = Math.max(0, Math.min(24, val));
-        safeSetStorage(LOCAL_SETTINGS_PREFIX + state.user.uid, JSON.stringify({ targetHours: state.targetHours }));
-        showToast('Target jam kerja berhasil disimpan.', 'success');
+        const val = parseFloat(document.getElementById('setting-target-hours').value);
+        state.dailyTargetHours = Number.isFinite(val) ? Math.max(0, Math.min(24, val)) : DEFAULT_TARGET_HOURS;
+        if (isCloudActive()) {
+          try {
+            await setDoc(doc(db, 'users', state.user.uid), {
+              dailyTargetHours: state.dailyTargetHours,
+              updatedAt: new Date().toISOString(),
+            }, { merge: true });
+          } catch (_) {
+            showToast('Gagal menyimpan target ke cloud.', 'error');
+            return;
+          }
+        } else {
+          safeSetStorage(LOCAL_SETTINGS_PREFIX + state.user.uid, JSON.stringify({ dailyTargetHours: state.dailyTargetHours }));
+        }
+        showToast('Target jam per sesi berhasil disimpan.', 'success');
         if (state.activeTab === 'rekap') renderRekap();
       });
 
-      // Settings: Logo upload & reset
+      // Logo Upload & Reset
       document.getElementById('logo-file-input').addEventListener('change', (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -2300,7 +2769,7 @@
         );
       });
 
-      // Confirm modal buttons
+      // Confirm Modal
       document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
       document.getElementById('btn-confirm-ok').addEventListener('click', async () => {
         const cb = state.confirmCallback;
@@ -2312,19 +2781,25 @@
     // =========================================================================
     // INIT
     // =========================================================================
-    function init() {
+    async function init() {
       renderAllLogos();
       startLiveClock();
       bindEvents();
       updateAuthModeUI();
 
       if (isCloudActive()) {
+        try {
+          await setPersistence(auth, browserLocalPersistence);
+        } catch (err) {
+          console.warn('setPersistence skipped:', err);
+        }
         onAuthStateChanged(auth, (fbUser) => {
           if (fbUser) {
             onUserSignedIn({
               uid: fbUser.uid,
               email: fbUser.email,
               displayName: fbUser.displayName || fbUser.email.split('@')[0],
+              emailVerified: Boolean(fbUser.emailVerified),
               mode: 'cloud',
             });
           } else {
